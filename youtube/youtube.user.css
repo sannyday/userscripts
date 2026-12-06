@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.2
+@version        2.0.3
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -740,6 +740,40 @@
   ytd-rich-item-renderer #metadata > :first-child,
   ytd-rich-item-renderer #metadata-line > :first-child,
   ytd-rich-item-renderer .yt-content-metadata-view-model__metadata-row > :first-child {
+    flex: 0 0 100% !important;
+  }
+}
+
+/* YouTube's current home cards use camelCase view-model classes. */
+@-moz-document domain("youtube.com") {
+  ytd-rich-item-renderer .ytLockupViewModelHost,
+  ytd-rich-item-renderer .ytLockupViewModelMetadata,
+  ytd-rich-item-renderer .ytLockupMetadataViewModelTextContainer,
+  ytd-rich-item-renderer .ytLockupMetadataViewModelMetadata,
+  ytd-rich-item-renderer .ytLockupMetadataViewModelTitle,
+  ytd-rich-item-renderer .ytLockupMetadataViewModelHeadingReset,
+  ytd-rich-item-renderer .ytContentMetadataViewModelHost,
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  ytd-rich-item-renderer .ytLockupMetadataViewModelTitle,
+  ytd-rich-item-renderer .ytLockupMetadataViewModelHeadingReset {
+    display: block !important;
+    white-space: normal !important;
+    text-overflow: unset !important;
+    -webkit-line-clamp: unset !important;
+  }
+
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow {
+    display: flex !important;
+    flex-wrap: wrap !important;
+  }
+
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > :first-child {
     flex: 0 0 100% !important;
   }
 }
