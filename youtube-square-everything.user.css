@@ -1,0 +1,442 @@
+/* ==UserStyle==
+@name           YouTube — Square Everything
+@namespace      local.youtube.square
+@version        1.0.0
+@description    Square every YouTube surface
+@author         sannyday
+@updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube-square-everything.user.css
+@downloadURL    https://raw.githubusercontent.com/sannyday/userscripts/main/youtube-square-everything.user.css
+==/UserStyle== */
+
+@-moz-document domain("youtube.com") {
+  /* ---------------------------------------------------------------
+     Global image radius custom property
+     --------------------------------------------------------------- */
+  :root {
+    --yt-img-border-radius: 0px !important;
+  }
+
+  /* ---------------------------------------------------------------
+     Images, thumbnails and avatars
+     --------------------------------------------------------------- */
+  yt-img-shadow,
+  yt-img-shadow img,
+  .yt-thumb,
+  img.yt-thumb,
+  yt-image,
+  yt-image img,
+  .yt-core-image,
+  img.yt-core-image,
+  .yt-core-image--fill-parent-height,
+  .yt-core-image--fill-parent-width,
+  .yt-core-image--fill-parent-width-dynamic,
+  yt-thumbnail-view-model,
+  yt-thumbnail-view-model img,
+  .ytThumbnailViewModelImage,
+  .yt-thumbnail-view-model--medium,
+  yt-lockup-view-model,
+  .yt-lockup-view-model__content-image,
+  yt-collection-thumbnail-view-model,
+  .ytCollectionThumbnailViewModelHost,
+  .ytCollectionThumbnailViewModelHostRounded,
+  ytd-thumbnail,
+  ytd-thumbnail a.ytd-thumbnail,
+  ytd-thumbnail:before,
+  #thumbnail,
+  #thumbnail-container,
+  #tile-container,
+  ytd-playlist-thumbnail,
+  ytd-playlist-thumbnail a.ytd-playlist-thumbnail,
+  ytd-playlist-thumbnail::before,
+  ytd-playlist-panel-video-renderer,
+  ytd-playlist-panel-video-renderer #thumbnail,
+  ytd-compact-video-renderer #thumbnail,
+  ytd-video-renderer #thumbnail,
+  ytd-grid-video-renderer #thumbnail,
+  ytd-rich-item-renderer #thumbnail,
+  ytd-rich-grid-media #thumbnail,
+  ytd-movie-renderer #thumbnail,
+  ytd-notification-renderer,
+  ytd-notification-renderer #thumbnail,
+  ytd-hero-playlist-thumbnail-renderer,
+  .ytd-hero-playlist-thumbnail-renderer,
+  yt-image-banner-view-model,
+  .yt-image-banner-view-model-wiz--inset,
+  ytd-channel-video-player-renderer,
+  ytd-channel-video-player-renderer[rounded],
+  ytd-channel-video-player-renderer[rounded] #player.ytd-channel-video-player-renderer,
+  ytd-post-renderer,
+  ytd-post-renderer:before,
+  ytd-backstage-image-renderer,
+  .image-icon-container.ytd-backstage-image-renderer,
+  ytd-backstage-image-renderer[rounded] #image-container.ytd-backstage-image-renderer,
+  yt-img-shadow.ytd-backstage-image-renderer,
+  .image-thumbnail,
+  .subscriber-avatar,
+  .subscriber-info-avatar {
+    border-radius: 0 !important;
+    --yt-img-border-radius: 0px !important;
+  }
+
+  #avatar,
+  #avatar-btn,
+  #avatar-btn img,
+  #author-photo,
+  #author-thumbnail,
+  #author-thumbnail yt-img-shadow,
+  #channel yt-img-shadow,
+  ytd-comment-renderer #author-thumbnail,
+  ytd-comment-renderer #author-thumbnail img,
+  ytd-channel-renderer #avatar,
+  ytd-channel-renderer #avatar img,
+  ytd-guide-entry-renderer,
+  ytd-mini-guide-entry-renderer,
+  yt-avatar-shape,
+  .yt-spec-avatar-shape,
+  .yt-spec-avatar-shape__image,
+  .yt-spec-avatar-shape__image-overlays,
+  tp-yt-paper-icon-button.ytmusic-settings-button,
+  ytmusic-two-row-item-renderer .image.ytmusic-two-row-item-renderer,
+  .image.ytmusic-two-row-item-renderer {
+    border-radius: 0 !important;
+  }
+
+  /* Card containers that can carry a hover radius */
+  ytd-rich-grid-media,
+  ytd-rich-item-renderer,
+  ytd-video-renderer,
+  ytd-compact-video-renderer,
+  ytd-playlist-video-renderer,
+  ytd-movie-renderer,
+  ytd-reel-item-renderer {
+    border-radius: 0 !important;
+  }
+
+  /* ---------------------------------------------------------------
+     Home-feed hover previews
+     --------------------------------------------------------------- */
+  ytd-video-preview,
+  ytd-video-preview #media-container,
+  ytd-video-preview #video-preview,
+  ytd-video-preview #thumbnail-container,
+  ytd-moving-thumbnail-renderer,
+  ytd-moving-thumbnail-renderer img,
+  #moving-thumbnail,
+  #mouseover-overlay,
+  ytd-thumbnail-overlay-pinking-renderer,
+  ytd-thumbnail-overlay-hover-text-renderer,
+  ytd-thumbnail-overlay-resume-playback-renderer,
+  ytd-thumbnail-overlay-time-status-renderer,
+  ytd-thumbnail-overlay-toggle-button-renderer,
+  .ytp-cued-thumbnail-overlay,
+  .ytp-cued-thumbnail-overlay-image,
+  .ytp-storyboard-framepreview,
+  .ytp-storyboard-framepreview-img {
+    border-radius: 0 !important;
+  }
+
+  /* ---------------------------------------------------------------
+     Shorts — shelf cards, Shorts player and its controls
+     --------------------------------------------------------------- */
+  ytm-shorts-lockup-view-model,
+  ytm-shorts-lockup-view-model-v2,
+  .shortsLockupViewModelHost,
+  .shortsLockupViewModelHostThumbnailContainer,
+  .shortsLockupViewModelHostThumbnail,
+  .shortsLockupViewModelHostThumbnailContainerRounded,
+  .shortsLockupViewModelHostMetadataThumbnail,
+  ytd-reel-item-renderer #thumbnail,
+  ytd-reel-shelf-renderer #thumbnail,
+  ytd-rich-shelf-renderer[is-shorts] #thumbnail,
+  ytd-rich-section-renderer[is-shorts] #thumbnail,
+  ytd-shorts,
+  #shorts-container,
+  #shorts-player,
+  ytd-reel-video-renderer,
+  #reel-video-in-sequence,
+  .reel-video-in-sequence,
+  .ytd-shorts-player-controls,
+  .ytd-shorts-player-controls * {
+    border-radius: 0 !important;
+  }
+
+  /* ---------------------------------------------------------------
+     Search — input, search button, voice/clear buttons, suggestions
+     --------------------------------------------------------------- */
+  yt-searchbox,
+  ytd-searchbox,
+  #search-form,
+  #search,
+  #container.ytd-searchbox,
+  #search-container.ytd-searchbox,
+  input.ytd-searchbox,
+  .ytSearchboxComponentHost,
+  .ytSearchboxComponentInputBox,
+  .ytSearchboxComponentInputBoxForm,
+  .ytSearchboxComponentInput,
+  .ytSearchboxComponentSearchButton,
+  .ytSearchboxComponentSearchButtonContainer,
+  .ytSearchboxComponentClearButton,
+  .ytSearchboxComponentVoiceSearchButton,
+  #search-icon-legacy,
+  #search-button,
+  #voice-search-button,
+  #voice-search-button button,
+  ytd-voice-search-button-renderer,
+  #clear-button {
+    border-radius: 0 !important;
+  }
+
+  .ytSearchboxComponentSuggestionsContainer,
+  .ytSearchboxComponentSuggestionsContainer *,
+  ytd-searchbox-suggestions,
+  #suggestions,
+  ytd-search-suggestion-renderer {
+    border-radius: 0 !important;
+  }
+
+  /* Search-result refinement cards also get a radius from some themes */
+  html a.ytd-search-refinement-card-renderer,
+  ytd-search-refinement-card-renderer {
+    border-radius: 0 !important;
+  }
+
+  /* ---------------------------------------------------------------
+     Chips, filter pills and badges
+     --------------------------------------------------------------- */
+  yt-chip-cloud-chip-renderer,
+  yt-chip-cloud-renderer,
+  ytd-feed-filter-chip-bar-renderer,
+  #chips,
+  yt-chip-shape,
+  .ytChipShapeChip,
+  .ytChipShapeButtonReset,
+  .yt-spec-chip-shape,
+  #filter-chips,
+  ytd-badge-supported-renderer,
+  yt-badge-shape,
+  .yt-badge-shape,
+  .yt-spec-badge-shape,
+  .badge-shape-wiz,
+  .badge-shape-wiz__badge,
+  .yt-spec-icon-badge-shape,
+  .yt-spec-icon-badge-shape__badge {
+    border-radius: 0 !important;
+  }
+
+  /* ---------------------------------------------------------------
+     Watch page — layout, metadata, action buttons
+     --------------------------------------------------------------- */
+  ytd-watch-metadata,
+  yt-watch-metadata,
+  #above-the-fold,
+  #top-row,
+  #bottom-row,
+  #owner,
+  ytd-video-owner-renderer,
+  #owner #subscribe-button,
+  ytd-subscribe-button-renderer,
+  #subscribe-button,
+  #top-level-buttons-computed,
+  ytd-segmented-like-dislike-button-renderer,
+  #segmented-like-button,
+  ytd-like-button-renderer,
+  ytd-dislike-button-renderer,
+  ytd-menu-renderer,
+  #share-button,
+  ytd-share-button-renderer,
+  #save-button,
+  ytd-download-button-renderer,
+  #flexible-item-buttons,
+  ytd-watch-metadata ytd-button-renderer,
+  ytd-watch-metadata .yt-spec-button-shape-next,
+  #description,
+  #description-inline-expander,
+  ytd-text-inline-expander,
+  ytd-expander,
+  .ytd-expander,
+  ytd-comment-simplebox-renderer,
+  #simple-box,
+  #comment-chip-container,
+  ytd-comment-thread-renderer,
+  ytd-expandable-metadata-renderer {
+    border-radius: 0 !important;
+  }
+
+  /* ---------------------------------------------------------------
+     All button shapes (watch page, top bar, menus, subscribe, …)
+     --------------------------------------------------------------- */
+  yt-button-shape,
+  .yt-spec-button-shape-next,
+  .yt-spec-button-shape-next__button-shape,
+  ytd-button-renderer,
+  ytd-button-renderer #button,
+  ytd-button-renderer a,
+  ytd-button-renderer button,
+  yt-button-view-model,
+  yt-subscribe-button-view-model,
+  ytd-topbar-menu-button-renderer,
+  yt-icon-button,
+  tp-yt-paper-icon-button,
+  .yt-spec-icon-shape {
+    border-radius: 0 !important;
+  }
+
+  /* Safety net for any native control YouTube forgets to list */
+  ytd-app :is(button, [role="button"], input, textarea, select) {
+    border-radius: 0 !important;
+  }
+
+  /* ---------------------------------------------------------------
+     Player chrome and controls
+     --------------------------------------------------------------- */
+  ytd-app video,
+  #player,
+  #player-container,
+  #player-container-inner,
+  #ytd-player,
+  ytd-player,
+  #movie_player,
+  .html5-video-player,
+  .html5-video-container,
+  .video-stream,
+  .player-container-background.ytd-watch-flexy,
+  ytd-watch-flexy[rounded-player] #ytd-player.ytd-watch-flexy,
+  ytd-miniplayer,
+  #miniplayer,
+  .ytp-miniplayer-scrim {
+    border-radius: 0 !important;
+  }
+
+  .ytp-popup,
+  .ytp-settings-menu,
+  .ytp-panel,
+  .ytp-panel-menu,
+  .ytp-menuitem,
+  .ytp-tooltip,
+  .ytp-tooltip-bg,
+  .ytp-button,
+  .ytp-chrome-bottom,
+  .ytp-chrome-controls,
+  .ytp-left-controls,
+  .ytp-right-controls,
+  .ytp-chrome-top,
+  .ytp-chrome-top-buttons,
+  .ytp-play-button,
+  .ytp-next-button,
+  .ytp-prev-button,
+  .ytp-mute-button,
+  .ytp-volume-slider-handle,
+  .ytp-volume-slider,
+  .ytp-settings-button,
+  .ytp-subtitles-button,
+  .ytp-size-button,
+  .ytp-fullscreen-button,
+  .ytp-pip-button,
+  .ytp-miniplayer-button,
+  .ytp-remote-button,
+  .ytp-autonav-toggle-button,
+  .ytp-autonav-toggle-button:after,
+  .ytp-menuitem-toggle-checkbox,
+  .ytp-menuitem-toggle-checkbox:after,
+  .ytp-scrubber-button,
+  .ytp-progress-bar,
+  .ytp-progress-bar-container,
+  .ytp-chapter-hover-container,
+  .ytp-unmute,
+  .ytp-endscreen-content,
+  .ytp-videowall-still,
+  .ytp-videowall-still-image,
+  .ytp-ce-element,
+  .ytp-ce-covering-image,
+  .ytp-ce-expanding-image,
+  .ytp-cards-teaser,
+  .ytp-share-button,
+  .ytp-watch-later-button,
+  .ytp-clip-button {
+    border-radius: 0 !important;
+  }
+
+  /* ---------------------------------------------------------------
+     Hover feedback, promo cards, panels and playlist headers
+     --------------------------------------------------------------- */
+  .yt-spec-touch-feedback-shape,
+  .yt-spec-touch-feedback-shape__fill,
+  .yt-spec-touch-feedback-shape__stroke,
+  yt-touch-feedback-shape,
+  .yt-interaction,
+  .ytp-suggested-action,
+  .ytp-suggested-action-badge,
+  .ytp-paid-content-overlay,
+  .ytp-sb,
+  .ytp-sb-subscribe,
+  .ytp-sb-unsubscribe,
+  ytd-clarification-renderer,
+  ytd-info-panel-container-renderer,
+  ytd-feed-nudge-renderer,
+  ytd-primetime-promo-renderer,
+  ytd-statement-banner-renderer,
+  ytd-merch-shelf-renderer,
+  ytd-playlist-header-renderer,
+  ytd-rich-section-renderer,
+  ytd-rich-grid-slim-media,
+  ytd-rich-grid-slim-media #thumbnail,
+  .collections-stack-wiz__collection-stack1,
+  .collections-stack-wiz__collection-stack2 {
+    border-radius: 0 !important;
+  }
+
+  /* ---------------------------------------------------------------
+     Menus, dialogs, tooltips, guide and masthead
+     --------------------------------------------------------------- */
+  ytd-menu-popup-renderer,
+  tp-yt-paper-listbox,
+  tp-yt-paper-menu-button,
+  ytd-multi-page-menu-renderer,
+  ytd-popup-container,
+  tp-yt-paper-dialog,
+  ytd-modal-with-title-and-button-renderer,
+  ytd-confirm-dialog-renderer,
+  ytd-consent-bump-v2-lightbox,
+  tp-yt-paper-toast,
+  ytd-toast,
+  tp-yt-paper-tooltip,
+  #tooltip,
+  .ytd-popup-container,
+  ytd-engagement-panel-section-list-renderer,
+  #anchored-panel,
+  ytd-compact-link-renderer,
+  tp-yt-app-drawer,
+  #guide-content,
+  #guide,
+  ytd-guide-renderer,
+  #masthead,
+  ytd-masthead,
+  #container.ytd-masthead {
+    border-radius: 0 !important;
+  }
+
+  /* ---------------------------------------------------------------
+     Live chat, chapters, transcript and small watch-page widgets
+     --------------------------------------------------------------- */
+  ytd-live-chat-frame,
+  #chat,
+  yt-live-chat-app,
+  yt-live-chat-renderer,
+  yt-live-chat-text-message-renderer,
+  yt-live-chat-paid-message-renderer,
+  yt-live-chat-paid-sticker-renderer,
+  yt-live-chat-membership-item-renderer,
+  yt-live-chat-banner-manager,
+  yt-live-chat-ticker-renderer,
+  yt-live-chat-ticker-paid-message-item-renderer,
+  yt-live-chat-author-chip,
+  ytd-macro-markers-list-item-renderer,
+  ytd-transcript-segment-renderer,
+  yt-video-attribute-view-model__hero-section,
+  ytVideoMetadataCarouselViewModelHost,
+  ytd-playlist-panel-renderer {
+    border-radius: 0 !important;
+  }
+
+}

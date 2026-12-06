@@ -1,0 +1,64 @@
+/* ==UserStyle==
+@name           YouTube — Beautify
+@namespace      local.youtube.beautify
+@version        1.0.0
+@description    Hide the masthead, expand the description and hide related videos
+@author         sannyday
+@updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube-beautify.user.css
+@downloadURL    https://raw.githubusercontent.com/sannyday/userscripts/main/youtube-beautify.user.css
+==/UserStyle== */
+
+@-moz-document domain("youtube.com") {
+/* 1. Hide the masthead on watch pages */
+  html:has(ytd-watch-flexy:not([hidden])) #masthead-container,
+  html:has(ytd-watch-flexy:not([hidden])) ytd-masthead#masthead {
+    display: none !important;
+  }
+
+  html:has(ytd-watch-flexy:not([hidden])) {
+    --ytd-toolbar-height: 0px !important;
+  }
+
+  html:has(ytd-watch-flexy:not([hidden])) ytd-page-manager#page-manager {
+    margin-top: 0 !important;
+  }
+
+  /* 2. Auto-expand the description */
+  ytd-watch-flexy ytd-watch-metadata ytd-text-inline-expander {
+    --ytd-text-inline-expander-max-lines: 9999 !important;
+  }
+
+  ytd-watch-flexy ytd-watch-metadata #description,
+  ytd-watch-flexy ytd-watch-metadata #description-inline-expander,
+  ytd-watch-flexy ytd-watch-metadata ytd-text-inline-expander,
+  ytd-watch-flexy ytd-watch-metadata ytd-text-inline-expander #snippet,
+  ytd-watch-flexy ytd-watch-metadata ytd-text-inline-expander #snippet-text,
+  ytd-watch-flexy ytd-watch-metadata #description-inline-expander #snippet,
+  ytd-watch-flexy ytd-watch-metadata #description-inline-expander #snippet-text,
+  ytd-watch-flexy ytd-watch-metadata #description ytd-expander,
+  ytd-watch-flexy ytd-watch-metadata #description ytd-expander #content {
+    max-height: none !important;
+    overflow: visible !important;
+    -webkit-line-clamp: unset !important;
+  }
+
+  ytd-watch-flexy ytd-watch-metadata #description #expand,
+  ytd-watch-flexy ytd-watch-metadata #description-inline-expander #expand,
+  ytd-watch-flexy ytd-watch-metadata ytd-text-inline-expander #expand {
+    display: none !important;
+  }
+
+  /* 3. Hide related videos and let the video use the full width */
+  ytd-watch-flexy #secondary {
+    display: none !important;
+  }
+
+  ytd-watch-flexy {
+    --ytd-watch-flexy-sidebar-width: 0px !important;
+  }
+
+  ytd-watch-flexy #primary {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
