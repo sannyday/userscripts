@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube — Beautify
 @namespace      local.youtube.beautify
-@version        1.2.0
+@version        1.3.0
 @description    Hide the masthead, expand the description and hide related videos
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube-beautify.user.css
@@ -86,8 +86,12 @@
   ytd-notification-topbar-button-renderer,
   #voice-search-button,
   ytd-voice-search-button-renderer,
-  #create-button,
-  ytd-topbar-menu-button-renderer:has(#create-icon) {
+  ytd-masthead #create-button,
+  ytd-masthead #create-icon,
+  ytd-masthead ytd-topbar-menu-button-renderer#create-button,
+  ytd-masthead ytd-topbar-menu-button-renderer:has(#create-icon),
+  ytd-masthead ytd-topbar-menu-button-renderer:has(button[aria-label*="Create"]),
+  ytd-masthead ytd-topbar-menu-button-renderer:has(button[aria-label*="Создать"]) {
     display: none !important;
   }
 
@@ -147,5 +151,32 @@
 
   ytd-rich-grid-renderer #contents {
     grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  }
+
+
+  /* Show full video titles/captions. */
+  ytd-rich-item-renderer #video-title,
+  ytd-video-renderer #video-title,
+  ytd-grid-video-renderer #video-title {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    -webkit-line-clamp: unset !important;
+  }
+
+  /* Put the channel name on its own line, with views/date below it. */
+  ytd-watch-metadata #owner ytd-video-owner-renderer {
+    flex-wrap: wrap !important;
+  }
+
+  ytd-watch-metadata #owner #channel-name {
+    flex: 0 0 100% !important;
+  }
+
+  ytd-watch-metadata #description #info,
+  ytd-watch-metadata #info-container,
+  ytd-watch-metadata #info {
+    display: block !important;
+    width: 100% !important;
   }
 }
