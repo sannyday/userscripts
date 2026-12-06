@@ -1,9 +1,11 @@
 # userscripts
 
-My YouTube userstyle and userscript, with `@updateURL` / `@downloadURL`
-metadata for automatic updates.
+Per-site userscripts and userstyles with `@updateURL` / `@downloadURL`
+metadata for automatic updates. This repository is the only source of truth.
 
-- `youtube.user.css` — merged YouTube layout, guide cleanup, square-everything, six-column home, full card titles
-- `youtube.user.js` — logo menu, topbar cleanup, description expansion and comments on the right
+## YouTube
 
-This repository is the only source of truth.
+- `youtube/youtube.user.css` — merged YouTube layout, guide cleanup, squared surfaces, six-column home, full card titles
+- `youtube/youtube.user.js` — logo menu, topbar cleanup, description expansion and comments on the right
+
+Future sites get their own folder, e.g. `reddit/`, `github/`.

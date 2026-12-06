@@ -6,8 +6,8 @@
 // @match        https://www.youtube.com/*
 // @run-at       document-start
 // @grant        none
-// @updateURL    https://raw.githubusercontent.com/sannyday/userscripts/main/youtube.user.js
-// @downloadURL  https://raw.githubusercontent.com/sannyday/userscripts/main/youtube.user.js
+// @updateURL    https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.js
+// @downloadURL  https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.js
 // ==/UserScript==
 
 (() => {

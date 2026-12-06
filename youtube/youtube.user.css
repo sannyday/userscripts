@@ -4,8 +4,8 @@
 @version        2.0.0
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
-@updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube.user.css
-@downloadURL    https://raw.githubusercontent.com/sannyday/userscripts/main/youtube.user.css
+@updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
+@downloadURL    https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
 ==/UserStyle== */
 
 @-moz-document domain("youtube.com") {
