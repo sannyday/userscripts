@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube — Beautify: main page
 // @namespace    local.youtube.beautify
-// @version      1.1.0
+// @version      1.1.1
 // @description  Move the logo beside the avatar and add guide shortcut chips
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -38,6 +38,11 @@
   }
 
   function addChips() {
+    if (location.pathname !== '/') {
+      for (const chip of document.querySelectorAll('.beautify-chip')) chip.remove();
+      return;
+    }
+
     const bar = document.querySelector('ytd-feed-filter-chip-bar-renderer');
     if (!bar || bar.querySelector('.beautify-chip')) return;
 
