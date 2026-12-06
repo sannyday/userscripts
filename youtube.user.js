@@ -1,13 +1,13 @@
 // ==UserScript==
-// @name         YouTube — Beautify: main page
-// @namespace    local.youtube.beautify
-// @version      1.4.0
-// @description  Logo menu, clean topbar, full titles, description expansion
+// @name         YouTube
+// @namespace    local.youtube
+// @version      2.0.0
+// @description  YouTube logo menu, topbar cleanup, description expansion and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
 // @grant        none
-// @updateURL    https://raw.githubusercontent.com/sannyday/userscripts/main/youtube-beautify.user.js
-// @downloadURL  https://raw.githubusercontent.com/sannyday/userscripts/main/youtube-beautify.user.js
+// @updateURL    https://raw.githubusercontent.com/sannyday/userscripts/main/youtube.user.js
+// @downloadURL  https://raw.githubusercontent.com/sannyday/userscripts/main/youtube.user.js
 // ==/UserScript==
 
 (() => {
@@ -48,41 +48,17 @@
 
   function cleanTopbar() {
     const masthead = document.querySelector('ytd-masthead');
-    const end = masthead?.querySelector('#end');
-    const logo = masthead?.querySelector('ytd-topbar-logo-renderer');
-    if (!masthead || !end) return;
+    if (!masthead) return;
 
-    // Remove any button whose own label is exactly Create.
-    for (const el of masthead.querySelectorAll(
-      'button, a, [role="button"], ytd-topbar-menu-button-renderer'
-    )) {
-      const label = [
-        el.getAttribute('aria-label') || '',
-        el.getAttribute('title') || '',
-      ].join(' ').trim();
-
-      if (/^\s*(create|создать)\s*$/i.test(label)) {
-        (el.closest('ytd-topbar-menu-button-renderer') || el).remove();
-      }
+    for (const el of masthead.querySelectorAll('*')) {
+      if (el.children.length > 0) continue;
+      if (!/^\s*(create|создать)\s*$/i.test(text(el))) continue;
+      (el.closest('ytd-topbar-menu-button-renderer, ytd-button-renderer, a, button') || el).remove();
     }
 
-    const avatarButton = end.querySelector('#avatar-btn');
-    const avatar =
-      avatarButton?.closest('ytd-topbar-menu-button-renderer') ||
-      avatarButton ||
-      [...end.querySelectorAll('ytd-topbar-menu-button-renderer')].pop();
-
-    // Keep only the logo and the avatar on the right side.
-    for (const child of [...end.children]) {
-      if (
-        child === logo ||
-        child === avatar ||
-        child.contains(logo) ||
-        child.contains(avatar)
-      ) {
-        continue;
-      }
-      child.remove();
+    for (const el of masthead.querySelectorAll('ytd-topbar-menu-button-renderer')) {
+      const label = [el.getAttribute('aria-label') || '', el.getAttribute('title') || ''].join(' ').trim();
+      if (/^\s*(create|создать)\s*$/i.test(label)) el.remove();
     }
   }
 
@@ -227,3 +203,80 @@
   }
   schedule();
 })();
+
+
+/* ── Comments on the right ────────────────────────────────────────── */
+(() => {
+  'use strict';
+
+  /* The Stylus style hides #secondary and makes #primary full-width. These
+     rules restore the two-column layout once comments live in #secondary. */
+  const style = document.createElement('style');
+  style.textContent = `
+    ytd-watch-flexy #secondary ytd-comments,
+    ytd-watch-flexy #secondary #comments {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+    }
+
+    ytd-watch-flexy #secondary #related,
+    ytd-watch-flexy #secondary ytd-watch-next-secondary-results-renderer,
+    ytd-watch-flexy #secondary-inner > :not(ytd-comments):not(#comments) {
+      display: none !important;
+    }
+
+    ytd-watch-flexy #secondary {
+      overflow: visible !important;
+    }
+  `;
+  (document.head || document.documentElement).appendChild(style);
+
+  const getWatch = () => document.querySelector('ytd-watch-flexy');
+
+  function moveComments() {
+    const watch = getWatch();
+    if (!watch) return;
+
+    const primary = watch.querySelector('#primary');
+    const secondary = watch.querySelector('#secondary');
+    const target = watch.querySelector('#secondary-inner') || secondary;
+    if (!primary || !secondary || !target) return;
+
+    const comments =
+      watch.querySelector('#primary ytd-comments#comments') ||
+      watch.querySelector('ytd-comments#comments') ||
+      watch.querySelector('#primary #comments');
+    if (!comments) return;
+
+    // Beat the Stylus rule that hides #secondary / stretches #primary.
+    secondary.style.setProperty('display', 'block', 'important');
+    secondary.style.setProperty('visibility', 'visible', 'important');
+    watch.style.setProperty('--ytd-watch-flexy-sidebar-width', '402px', 'important');
+    primary.style.setProperty('width', 'auto', 'important');
+    primary.style.setProperty('max-width', 'none', 'important');
+
+    if (comments.parentElement !== target) {
+      target.insertBefore(comments, target.firstElementChild);
+    }
+  }
+
+  let timer = 0;
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(moveComments, 150);
+  }
+
+  window.addEventListener('yt-navigate-finish', schedule, true);
+  window.addEventListener('yt-page-data-updated', schedule, true);
+  document.addEventListener('yt-page-data-updated', schedule, true);
+
+  const observer = new MutationObserver(schedule);
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', schedule, { once: true });
+  }
+  schedule();
+})();
+
