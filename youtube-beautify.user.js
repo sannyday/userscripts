@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube — Beautify: main page
 // @namespace    local.youtube.beautify
-// @version      1.2.1
+// @version      1.3.0
 // @description  Move the logo, add guide shortcut chips, remove Create, expand descriptions
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -79,15 +79,22 @@
 
   function addChips() {
     if (location.pathname !== '/') {
-      for (const chip of deepAll(document, '.beautify-chip')) chip.remove();
+      for (const chip of deepAll(document, '[data-beautify-chip], .beautify-chip')) {
+        chip.remove();
+      }
       return;
     }
+
+    // Remove chips created by older versions of this script.
+    for (const old of deepAll(document, '.beautify-chip')) old.remove();
 
     const bar =
       document.querySelector(
         'ytd-feed-filter-chip-bar-renderer, #chips-wrapper'
       ) || document;
-    if (deepAll(bar, '.beautify-chip').length) return;
+    const existing = deepAll(bar, '[data-beautify-chip]');
+    if (existing.length === CHIPS.length) return;
+    for (const chip of existing) chip.remove();
 
     let chips = deepAll(bar, 'yt-chip-cloud-chip-renderer');
     if (!chips.length && bar !== document) {
@@ -102,18 +109,29 @@
     for (const { label, href } of CHIPS) {
       const chip = all.cloneNode(true);
       const labelNode =
-        chip.querySelector('#text') || chip.querySelector('yt-formatted-string') || chip;
-      labelNode.textContent = label;
+        chip.querySelector('#text') || chip.querySelector('yt-formatted-string');
 
-      chip.classList.add('beautify-chip');
+      if (labelNode) {
+        labelNode.textContent = label;
+      } else {
+        const textNode = [...chip.childNodes].find(
+          node => node.nodeType === Node.TEXT_NODE
+        );
+        if (textNode) textNode.textContent = label;
+        else chip.appendChild(document.createTextNode(label));
+      }
+
+      chip.dataset.beautifyChip = '1';
       chip.removeAttribute('id');
+      chip.removeAttribute('selected');
       chip.removeAttribute('aria-selected');
       chip.setAttribute('role', 'link');
       chip.setAttribute('tabindex', '0');
       chip.setAttribute('aria-label', label);
 
       for (const node of chip.querySelectorAll('[id]')) node.removeAttribute('id');
-      for (const node of chip.querySelectorAll('[aria-selected]')) {
+      for (const node of chip.querySelectorAll('[selected], [aria-selected]')) {
+        node.removeAttribute('selected');
         node.removeAttribute('aria-selected');
       }
 
