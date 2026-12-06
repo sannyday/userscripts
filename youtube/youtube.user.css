@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.1
+@version        2.0.2
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -695,8 +695,6 @@
   ytd-playlist-panel-renderer {
     border-radius: 0 !important;
   }
-
-}
 
 }
 
