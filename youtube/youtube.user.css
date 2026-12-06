@@ -1,11 +1,10 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.0
+@version        2.0.1
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
-@downloadURL    https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
 ==/UserStyle== */
 
 @-moz-document domain("youtube.com") {
@@ -266,7 +265,6 @@
 
 
 /* ── YouTube — Square Everything ─────────────────────────────────── */
-@-moz-document domain("youtube.com") {
 @-moz-document domain("youtube.com") {
   /* ---------------------------------------------------------------
      Global image radius custom property
@@ -700,4 +698,50 @@
 
 }
 
+}
+
+@-moz-document domain("youtube.com") {
+  /* Keep card titles and their captions from overlapping. */
+  ytd-rich-item-renderer {
+    height: auto !important;
+  }
+
+  ytd-rich-item-renderer #content,
+  ytd-rich-item-renderer ytd-rich-grid-media,
+  ytd-rich-item-renderer yt-lockup-view-model,
+  ytd-rich-item-renderer .yt-lockup-view-model,
+  ytd-rich-item-renderer yt-lockup-metadata-view-model,
+  ytd-rich-item-renderer .yt-lockup-metadata-view-model,
+  ytd-rich-item-renderer #details,
+  ytd-rich-item-renderer #meta,
+  ytd-rich-item-renderer #title-wrapper {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  ytd-rich-item-renderer #metadata,
+  ytd-rich-item-renderer #meta,
+  ytd-rich-item-renderer #byline-container,
+  ytd-rich-item-renderer ytd-video-meta-block,
+  ytd-rich-item-renderer yt-content-metadata-view-model,
+  ytd-rich-item-renderer .yt-content-metadata-view-model {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  ytd-rich-item-renderer #metadata-line,
+  ytd-rich-item-renderer .yt-content-metadata-view-model__metadata-row {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+  }
+
+  ytd-rich-item-renderer #metadata > :first-child,
+  ytd-rich-item-renderer #metadata-line > :first-child,
+  ytd-rich-item-renderer .yt-content-metadata-view-model__metadata-row > :first-child {
+    flex: 0 0 100% !important;
+  }
 }
