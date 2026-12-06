@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         YouTube — Beautify: main page
 // @namespace    local.youtube.beautify
-// @version      1.0.0
-// @description  Reorder and clean up the YouTube guide; auto-expand subscriptions
+// @version      1.1.0
+// @description  Move the logo beside the avatar and add guide shortcut chips
 // @match        https://www.youtube.com/*
 // @run-at       document-start
 // @grant        none
@@ -13,170 +13,53 @@
 (() => {
   'use strict';
 
-  const SECTION_TITLES = [
-    'explore',
-    'more from youtube',
-    'обзор',
-    'ещё от youtube',
-    'больше от youtube',
+  const CHIPS = [
+    { label: 'Subscriptions', href: '/feed/subscriptions' },
+    { label: 'Playlists', href: '/feed/playlists' },
+    { label: 'Watch Later', href: '/playlist?list=WL' },
+    { label: 'History', href: '/feed/history' },
   ];
 
-  const HIDE_LABELS = new Set([
-    'liked',
-    'liked videos',
-    'your channel',
-    'your videos',
-    'downloads',
-    'clips',
-    'your clips',
-    'show more',
-    'show less',
-    'понравившиеся',
-    'понравившиеся видео',
-    'ваш канал',
-    'ваши видео',
-    'скачанные',
-    'клипы',
-    'ваши клипы',
-    'ещё',
-    'показать больше',
-    'свернуть',
-    'показать меньше',
-  ]);
-
-  const hidden = new WeakSet();
-  const expanded = new WeakSet();
-
   const text = el => (el?.innerText || '').replace(/\s+/g, ' ').trim();
-  const lower = s => s.toLowerCase();
-  const label = el => text(el.querySelector('#label, #title, a#endpoint') || el);
 
-  function hide(el) {
-    if (!el || hidden.has(el)) return;
-    el.style.setProperty('display', 'none', 'important');
-    hidden.add(el);
-  }
+  function moveLogo() {
+    const masthead = document.querySelector('ytd-masthead');
+    const end = masthead?.querySelector('#end');
+    const logo = masthead?.querySelector('ytd-topbar-logo-renderer');
+    if (!masthead || !end || !logo) return;
 
-  function guide() {
-    return document.querySelector('ytd-guide-renderer');
-  }
+    const avatarButton = end.querySelector('#avatar-btn');
+    const avatar =
+      avatarButton?.closest('ytd-topbar-menu-button-renderer') || avatarButton;
 
-  function hideSections(root) {
-    for (const section of root.querySelectorAll('ytd-guide-section-renderer')) {
-      const title = lower(text(section.querySelector('#title, #title-text') || section));
-      if (SECTION_TITLES.some(t => title.includes(t))) hide(section);
+    if (logo.parentElement !== end || logo.nextElementSibling !== avatar) {
+      end.insertBefore(logo, avatar || null);
     }
   }
 
-  function hideEntries(root) {
-    const entries = root.querySelectorAll(
-      'ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer'
-    );
+  function addChips() {
+    const bar = document.querySelector('ytd-feed-filter-chip-bar-renderer');
+    if (!bar || bar.querySelector('.beautify-chip')) return;
 
-    for (const entry of entries) {
-      const entryLabel = lower(label(entry));
-      if (HIDE_LABELS.has(entryLabel)) {
-        hide(entry);
-        continue;
-      }
+    const chips = [...bar.querySelectorAll('yt-chip-cloud-chip-renderer')];
+    const all =
+      chips.find(chip => text(chip).toLowerCase() === 'all') || chips[0];
+    if (!all) return;
 
-      const href = entry.querySelector('a[href]')?.getAttribute('href') || '';
-      if (
-        href === '/' ||
-        href === '/feed/explore' ||
-        href.startsWith('/shorts') ||
-        href.includes('/reporthistory')
-      ) {
-        hide(entry);
-      }
+    const fragment = document.createDocumentFragment();
+    for (const { label, href } of CHIPS) {
+      const link = document.createElement('a');
+      link.className = 'beautify-chip';
+      link.href = href;
+      link.textContent = label;
+      fragment.appendChild(link);
     }
-  }
-
-  function getBlock(href) {
-    const root = guide();
-    if (!root) return null;
-
-    const entry = root
-      .querySelector(`a[href="${href}"]`)
-      ?.closest('ytd-guide-entry-renderer');
-    if (!entry) return null;
-
-    return (
-      entry.closest(
-        'ytd-guide-collapsible-section-entry-renderer, ytd-guide-collapsible-entry-renderer'
-      ) || entry
-    );
-  }
-
-  function swapSubscriptionsAndYou() {
-    const subscriptions = getBlock('/feed/subscriptions');
-    const you = getBlock('/feed/you');
-    if (!subscriptions || !you || subscriptions === you) return;
-
-    // Only swap when Subscriptions still comes before You.
-    if (subscriptions.compareDocumentPosition(you) & Node.DOCUMENT_POSITION_FOLLOWING) {
-      const marker = document.createComment('beautify-swap');
-      subscriptions.parentNode.insertBefore(marker, subscriptions);
-      you.parentNode.insertBefore(subscriptions, you);
-      marker.parentNode.insertBefore(you, marker);
-      marker.remove();
-    }
-  }
-
-  function expandSubscriptions() {
-    const subscriptions = getBlock('/feed/subscriptions');
-    if (!subscriptions) return;
-
-    const expander = subscriptions.querySelector(
-      '#expander, #expand, tp-yt-paper-button#expander'
-    );
-
-    if (expander && !expanded.has(expander)) {
-      expanded.add(expander);
-      if (expander.getAttribute('aria-expanded') !== 'true') {
-        expander.click();
-      }
-      hide(expander);
-    }
-  }
-
-  function hideShowMoreLess(root) {
-    for (const el of root.querySelectorAll(
-      'ytd-guide-collapsible-section-entry-renderer #expander, ' +
-      'ytd-guide-collapsible-entry-renderer #expander, ' +
-      'ytd-guide-renderer tp-yt-paper-button, ' +
-      'ytd-guide-renderer #more'
-    )) {
-      const t = lower(text(el));
-      if (
-        t === 'show more' ||
-        t === 'show less' ||
-        t === 'ещё' ||
-        t === 'показать больше' ||
-        t === 'свернуть' ||
-        t === 'показать меньше'
-      ) {
-        hide(el);
-      }
-    }
-  }
-
-  function hideFooter(root) {
-    for (const footer of root.querySelectorAll('#footer, #footer.ytd-guide-renderer')) {
-      hide(footer);
-    }
+    all.after(fragment);
   }
 
   function run() {
-    const root = guide();
-    if (!root) return;
-
-    hideSections(root);
-    hideEntries(root);
-    swapSubscriptionsAndYou();
-    expandSubscriptions();
-    hideShowMoreLess(root);
-    hideFooter(root);
+    moveLogo();
+    addChips();
   }
 
   let timer = 0;

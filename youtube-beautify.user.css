@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube — Beautify
 @namespace      local.youtube.beautify
-@version        1.1.0
+@version        1.2.0
 @description    Hide the masthead, expand the description and hide related videos
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube-beautify.user.css
@@ -65,16 +65,18 @@
 
 /* ── Main page layout and cleanup ───────────────────────────────── */
 @-moz-document domain("youtube.com") {
-  /* Move the guide from the left side to the right side. */
+  /* Hide the guide and the hamburger toggle completely. */
   #guide,
-  ytd-guide-renderer#guide {
-    left: auto !important;
-    right: 0 !important;
+  ytd-guide-renderer#guide,
+  ytd-mini-guide-renderer,
+  #guide-button,
+  ytd-masthead #guide-button {
+    display: none !important;
   }
 
   ytd-page-manager#page-manager {
     margin-left: 0 !important;
-    margin-right: var(--ytd-guide-width, 240px) !important;
+    margin-right: 0 !important;
   }
 
   /* Hide the country code, notifications, voice search and Create. */
@@ -87,6 +89,29 @@
   #create-button,
   ytd-topbar-menu-button-renderer:has(#create-icon) {
     display: none !important;
+  }
+
+  /* Guide shortcut chips added by the userscript. */
+  .beautify-chip {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: 32px;
+    padding: 0 12px;
+    margin-right: 8px;
+    border-radius: 8px;
+    background: var(--yt-spec-badge-chip-background, rgba(0, 0, 0, .06));
+    color: var(--yt-spec-text-primary, #0f0f0f);
+    font-family: "Roboto", "Arial", sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 32px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .beautify-chip:hover {
+    background: var(--yt-spec-button-chip-background-hover, rgba(0, 0, 0, .12));
   }
 
   /* Hide Shorts everywhere they appear. */
@@ -112,15 +137,15 @@
 
   /* Four videos per row. */
   html {
-    --ytd-rich-grid-items-per-row: 4 !important;
+    --ytd-rich-grid-items-per-row: 6 !important;
   }
 
   ytd-rich-grid-renderer {
-    --ytd-rich-grid-items-per-row: 4 !important;
-    --ytd-rich-grid-posts-per-row: 4 !important;
+    --ytd-rich-grid-items-per-row: 6 !important;
+    --ytd-rich-grid-posts-per-row: 6 !important;
   }
 
   ytd-rich-grid-renderer #contents {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
   }
 }
