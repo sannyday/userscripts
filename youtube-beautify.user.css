@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube — Beautify
 @namespace      local.youtube.beautify
-@version        1.4.0
+@version        1.4.1
 @description    Hide the masthead, expand the description and hide related videos
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube-beautify.user.css
@@ -100,18 +100,22 @@
     display: none !important;
   }
 
-  /* Place the logo just left of the avatar, independent of DOM order. */
+  /* Force the logo left of the avatar, regardless of flex direction. */
   ytd-masthead #end {
-    position: relative !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
   }
 
   ytd-masthead #end ytd-topbar-logo-renderer {
-    position: absolute !important;
-    right: 50px !important;
-    top: 50% !important;
-    transform: translateY(-50%) !important;
-    margin: 0 !important;
-    z-index: 1 !important;
+    position: static !important;
+    order: -1 !important;
+    margin: 0 8px 0 0 !important;
+  }
+
+  ytd-masthead #end ytd-topbar-menu-button-renderer:has(#avatar-btn) {
+    margin-left: auto !important;
+    order: 0 !important;
   }
 
 
