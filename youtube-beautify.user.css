@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube — Beautify
 @namespace      local.youtube.beautify
-@version        1.0.0
+@version        1.1.0
 @description    Hide the masthead, expand the description and hide related videos
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube-beautify.user.css
@@ -60,5 +60,67 @@
   ytd-watch-flexy #primary {
     width: 100% !important;
     max-width: 100% !important;
+  }
+}
+
+/* ── Main page layout and cleanup ───────────────────────────────── */
+@-moz-document domain("youtube.com") {
+  /* Move the guide from the left side to the right side. */
+  #guide,
+  ytd-guide-renderer#guide {
+    left: auto !important;
+    right: 0 !important;
+  }
+
+  ytd-page-manager#page-manager {
+    margin-left: 0 !important;
+    margin-right: var(--ytd-guide-width, 240px) !important;
+  }
+
+  /* Hide the country code, notifications, voice search and Create. */
+  ytd-topbar-logo-renderer #country-code,
+  #country-code,
+  #notification-button,
+  ytd-notification-topbar-button-renderer,
+  #voice-search-button,
+  ytd-voice-search-button-renderer,
+  #create-button,
+  ytd-topbar-menu-button-renderer:has(#create-icon) {
+    display: none !important;
+  }
+
+  /* Hide Shorts everywhere they appear. */
+  ytd-rich-shelf-renderer[is-shorts],
+  ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+  ytd-reel-shelf-renderer,
+  ytd-reel-item-renderer,
+  ytd-shorts,
+  ytd-guide-entry-renderer:has(a[href^="/shorts"]),
+  ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
+    display: none !important;
+  }
+
+  /* Hide Home, Explore, report history and the whole footer. */
+  ytd-guide-entry-renderer:has(a[href="/"]),
+  ytd-mini-guide-entry-renderer[aria-label="Home"],
+  ytd-guide-entry-renderer:has(a[href="/feed/explore"]),
+  ytd-guide-entry-renderer:has(a[href*="/reporthistory"]),
+  ytd-guide-renderer #footer,
+  #footer.ytd-guide-renderer {
+    display: none !important;
+  }
+
+  /* Four videos per row. */
+  html {
+    --ytd-rich-grid-items-per-row: 4 !important;
+  }
+
+  ytd-rich-grid-renderer {
+    --ytd-rich-grid-items-per-row: 4 !important;
+    --ytd-rich-grid-posts-per-row: 4 !important;
+  }
+
+  ytd-rich-grid-renderer #contents {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
 }
