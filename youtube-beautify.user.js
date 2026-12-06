@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         YouTube — Beautify: main page
 // @namespace    local.youtube.beautify
-// @version      1.3.0
-// @description  Move the logo, add guide shortcut chips, remove Create, expand descriptions
+// @version      1.4.0
+// @description  Logo menu, clean topbar, full titles, description expansion
 // @match        https://www.youtube.com/*
 // @run-at       document-start
 // @grant        none
@@ -13,46 +13,21 @@
 (() => {
   'use strict';
 
-  const CHIPS = [
+  const MENU_LINKS = [
+    { label: 'Home', href: '/' },
     { label: 'Subscriptions', href: '/feed/subscriptions' },
     { label: 'Playlists', href: '/feed/playlists' },
     { label: 'Watch Later', href: '/playlist?list=WL' },
     { label: 'History', href: '/feed/history' },
   ];
 
+  let logoMenu = null;
+
   const text = el => (el?.innerText || '').replace(/\s+/g, ' ').trim();
 
-  function deepAll(root, selector) {
-    const found = [];
-    const visit = node => {
-      if (!node?.querySelectorAll) return;
-      found.push(...node.querySelectorAll(selector));
-      for (const el of node.querySelectorAll('*')) {
-        if (el.shadowRoot) visit(el.shadowRoot);
-      }
-    };
-    visit(root);
-    return found;
-  }
-
-  function removeCreate() {
-    const buttons = document.querySelectorAll(
-      'ytd-masthead ytd-topbar-menu-button-renderer, ytd-masthead #create-button'
-    );
-    for (const button of buttons) {
-      const label = [
-        button.getAttribute('aria-label') || '',
-        button.querySelector('#button')?.getAttribute('aria-label') || '',
-        text(button),
-      ].join(' ');
-
-      if (
-        button.id === 'create-button' ||
-        button.querySelector('#create-icon, #create-icon-button') ||
-        /\bcreate\b|создать/i.test(label)
-      ) {
-        button.remove();
-      }
+  function removeLegacyChips() {
+    for (const el of document.querySelectorAll('.beautify-chip, [data-beautify-chip]')) {
+      el.remove();
     }
   }
 
@@ -66,88 +41,114 @@
     const avatar =
       avatarButton?.closest('ytd-topbar-menu-button-renderer') || avatarButton;
 
-    // The topbar end is row-reversed: put the logo immediately after the
-    // avatar in DOM order so it renders to the avatar's left.
-    if (logo.parentElement !== end || logo.previousElementSibling !== avatar) {
-      if (avatar) {
-        end.insertBefore(logo, avatar.nextSibling);
-      } else {
-        end.appendChild(logo);
-      }
+    if (logo.parentElement !== end) {
+      end.insertBefore(logo, avatar || null);
     }
   }
 
-  function addChips() {
-    if (location.pathname !== '/') {
-      for (const chip of deepAll(document, '[data-beautify-chip], .beautify-chip')) {
-        chip.remove();
+  function cleanTopbar() {
+    const masthead = document.querySelector('ytd-masthead');
+    const end = masthead?.querySelector('#end');
+    const logo = masthead?.querySelector('ytd-topbar-logo-renderer');
+    if (!masthead || !end) return;
+
+    // Remove any button whose own label is exactly Create.
+    for (const el of masthead.querySelectorAll(
+      'button, a, [role="button"], ytd-topbar-menu-button-renderer'
+    )) {
+      const label = [
+        el.getAttribute('aria-label') || '',
+        el.getAttribute('title') || '',
+      ].join(' ').trim();
+
+      if (/^\s*(create|создать)\s*$/i.test(label)) {
+        (el.closest('ytd-topbar-menu-button-renderer') || el).remove();
       }
+    }
+
+    const avatarButton = end.querySelector('#avatar-btn');
+    const avatar =
+      avatarButton?.closest('ytd-topbar-menu-button-renderer') ||
+      avatarButton ||
+      [...end.querySelectorAll('ytd-topbar-menu-button-renderer')].pop();
+
+    // Keep only the logo and the avatar on the right side.
+    for (const child of [...end.children]) {
+      if (
+        child === logo ||
+        child === avatar ||
+        child.contains(logo) ||
+        child.contains(avatar)
+      ) {
+        continue;
+      }
+      child.remove();
+    }
+  }
+
+  function ensureMenu() {
+    if (logoMenu?.isConnected) return logoMenu;
+
+    logoMenu = document.createElement('div');
+    logoMenu.id = 'beautify-logo-menu';
+    logoMenu.hidden = true;
+    logoMenu.setAttribute('role', 'menu');
+
+    for (const { label, href } of MENU_LINKS) {
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = label;
+      link.setAttribute('role', 'menuitem');
+      link.addEventListener('click', () => {
+        logoMenu.hidden = true;
+      });
+      logoMenu.appendChild(link);
+    }
+
+    document.body.appendChild(logoMenu);
+    return logoMenu;
+  }
+
+  function toggleLogoMenu(logo) {
+    const menu = ensureMenu();
+    if (!menu) return;
+
+    if (!menu.hidden) {
+      menu.hidden = true;
+      logo.setAttribute('aria-expanded', 'false');
       return;
     }
 
-    // Remove chips created by older versions of this script.
-    for (const old of deepAll(document, '.beautify-chip')) old.remove();
+    const rect = logo.getBoundingClientRect();
+    menu.hidden = false;
+    menu.style.top = `${Math.round(rect.bottom + 8)}px`;
+    menu.style.right = `${Math.max(8, Math.round(innerWidth - rect.right))}px`;
+    logo.setAttribute('aria-expanded', 'true');
+  }
 
-    const bar =
-      document.querySelector(
-        'ytd-feed-filter-chip-bar-renderer, #chips-wrapper'
-      ) || document;
-    const existing = deepAll(bar, '[data-beautify-chip]');
-    if (existing.length === CHIPS.length) return;
-    for (const chip of existing) chip.remove();
+  function bindLogoMenu() {
+    const logo = document.querySelector(
+      'ytd-masthead ytd-topbar-logo-renderer'
+    );
+    if (!logo) return;
 
-    let chips = deepAll(bar, 'yt-chip-cloud-chip-renderer');
-    if (!chips.length && bar !== document) {
-      chips = deepAll(document, 'yt-chip-cloud-chip-renderer');
+    logo.style.cursor = 'pointer';
+    logo.setAttribute('aria-haspopup', 'menu');
+    if (!logo.hasAttribute('aria-expanded')) {
+      logo.setAttribute('aria-expanded', 'false');
     }
-    if (!chips.length) return;
 
-    const all =
-      chips.find(chip => text(chip).toLowerCase() === 'all') || chips[0];
-    let anchor = all;
-
-    for (const { label, href } of CHIPS) {
-      const chip = all.cloneNode(true);
-      const labelNode =
-        chip.querySelector('#text') || chip.querySelector('yt-formatted-string');
-
-      if (labelNode) {
-        labelNode.textContent = label;
-      } else {
-        const textNode = [...chip.childNodes].find(
-          node => node.nodeType === Node.TEXT_NODE
-        );
-        if (textNode) textNode.textContent = label;
-        else chip.appendChild(document.createTextNode(label));
-      }
-
-      chip.dataset.beautifyChip = '1';
-      chip.removeAttribute('id');
-      chip.removeAttribute('selected');
-      chip.removeAttribute('aria-selected');
-      chip.setAttribute('role', 'link');
-      chip.setAttribute('tabindex', '0');
-      chip.setAttribute('aria-label', label);
-
-      for (const node of chip.querySelectorAll('[id]')) node.removeAttribute('id');
-      for (const node of chip.querySelectorAll('[selected], [aria-selected]')) {
-        node.removeAttribute('selected');
-        node.removeAttribute('aria-selected');
-      }
-
-      const open = event => {
+    if (logo.dataset.beautifyMenuBound === '1') return;
+    logo.dataset.beautifyMenuBound = '1';
+    logo.addEventListener(
+      'click',
+      event => {
         event.preventDefault();
         event.stopPropagation();
-        location.href = href;
-      };
-      chip.addEventListener('click', open, true);
-      chip.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') open(event);
-      });
-
-      anchor.after(chip);
-      anchor = chip;
-    }
+        toggleLogoMenu(logo);
+      },
+      true
+    );
   }
 
   function expandDescription() {
@@ -167,11 +168,44 @@
   }
 
   function run() {
-    removeCreate();
+    removeLegacyChips();
     moveLogo();
-    addChips();
+    cleanTopbar();
+    bindLogoMenu();
     expandDescription();
   }
+
+  document.addEventListener(
+    'pointerdown',
+    event => {
+      if (!logoMenu || logoMenu.hidden) return;
+      const logo = document.querySelector(
+        'ytd-masthead ytd-topbar-logo-renderer'
+      );
+      if (!logoMenu.contains(event.target) && !logo?.contains(event.target)) {
+        logoMenu.hidden = true;
+        logo?.setAttribute('aria-expanded', 'false');
+      }
+    },
+    true
+  );
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && logoMenu && !logoMenu.hidden) {
+      logoMenu.hidden = true;
+      document
+        .querySelector('ytd-masthead ytd-topbar-logo-renderer')
+        ?.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  window.addEventListener(
+    'yt-navigate-finish',
+    () => {
+      if (logoMenu) logoMenu.hidden = true;
+    },
+    true
+  );
 
   let timer = 0;
   function schedule() {

@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube — Beautify
 @namespace      local.youtube.beautify
-@version        1.4.1
+@version        1.5.0
 @description    Hide the masthead, expand the description and hide related videos
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube-beautify.user.css
@@ -180,5 +180,73 @@
   ytd-watch-metadata #info {
     display: block !important;
     width: 100% !important;
+  }
+
+
+  /* Home cards: full titles and a separate channel/views line. */
+  ytd-rich-item-renderer yt-content-metadata-view-model__metadata-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+  }
+
+  ytd-rich-item-renderer yt-content-metadata-view-model__metadata-row > :first-child {
+    flex: 0 0 100% !important;
+  }
+
+  ytd-rich-item-renderer ytd-video-meta-block #byline-container,
+  ytd-rich-item-renderer ytd-video-meta-block #metadata {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+
+  ytd-rich-item-renderer ytd-video-meta-block #metadata-line {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+  }
+
+  ytd-rich-item-renderer #video-title,
+  ytd-rich-item-renderer yt-lockup-metadata-view-model__title,
+  ytd-rich-item-renderer yt-lockup-view-model h3,
+  ytd-rich-item-renderer h3 a {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    -webkit-line-clamp: unset !important;
+    display: block !important;
+  }
+
+  /* Logo menu */
+  #beautify-logo-menu {
+    position: fixed;
+    z-index: 2147483647;
+    min-width: 200px;
+    padding: 6px;
+    border: 1px solid var(--yt-spec-10-percent-layer, rgba(255, 255, 255, .12));
+    border-radius: 8px;
+    background: var(--yt-spec-menu-background, #212121);
+    color: var(--yt-spec-text-primary, #f1f1f1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+    font-family: "Roboto", "Arial", sans-serif;
+    font-size: 14px;
+  }
+
+  #beautify-logo-menu[hidden] {
+    display: none !important;
+  }
+
+  #beautify-logo-menu a {
+    display: block;
+    padding: 10px 14px;
+    border-radius: 4px;
+    color: inherit !important;
+    text-decoration: none !important;
+    white-space: nowrap;
+  }
+
+  #beautify-logo-menu a:hover {
+    background: var(--yt-spec-10-percent-layer, rgba(255, 255, 255, .12));
   }
 }
