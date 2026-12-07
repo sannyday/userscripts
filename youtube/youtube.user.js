@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.2
+// @version      2.0.3
 // @description  YouTube logo menu, topbar cleanup, description expansion and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -127,6 +127,16 @@
     );
   }
 
+  function moveMenuIntoMetadataRow() {
+    for (const card of document.querySelectorAll('ytd-rich-item-renderer')) {
+      const menu = card.querySelector('.ytLockupMetadataViewModelMenuButton');
+      const row = card.querySelector('.ytContentMetadataViewModelMetadataRow');
+      if (menu && row && menu.parentElement !== row) {
+        row.appendChild(menu);
+      }
+    }
+  }
+
   function removeAutoDubbed() {
     for (const row of document.querySelectorAll(
       'ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow'
@@ -159,6 +169,7 @@
 
   function run() {
     removeLegacyChips();
+    moveMenuIntoMetadataRow();
     removeAutoDubbed();
     moveLogo();
     cleanTopbar();

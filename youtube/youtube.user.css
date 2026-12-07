@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.9
+@version        2.0.10
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -1180,5 +1180,44 @@
 
   ytd-rich-item-renderer {
     margin-bottom: 0 !important;
+  }
+}
+
+/* Chips: remove the hidden feedback element's right-side space and balance padding. */
+@-moz-document domain("youtube.com") {
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer yt-touch-feedback-shape,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytSpecTouchFeedbackShapeHost,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytSpecTouchFeedbackShapeTouchResponse {
+    display: none !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeChip {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  /* Menu now belongs on the views/date line, right aligned. */
+  ytd-rich-item-renderer .ytLockupMetadataViewModelMenuButton {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 24px !important;
+    width: 24px !important;
+    min-width: 24px !important;
+    margin-left: auto !important;
+    padding: 0 !important;
+  }
+
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow {
+    justify-content: flex-start !important;
+  }
+
+  /* Add ~20px to the existing row gap. */
+  ytd-rich-grid-row {
+    margin-bottom: 44px !important;
   }
 }
