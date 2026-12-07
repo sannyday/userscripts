@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.18
+// @version      2.0.19
 // @description  YouTube logo menu, navigation chips, watch header, comment cleanup and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -782,7 +782,13 @@
       const countEl =
         likeButton?.querySelector('#like-count, #vote-count-middle, #count') ||
         comment.querySelector('#like-count');
-      const raw = (countEl?.textContent || likeButton?.textContent || '')
+      const raw = (
+        countEl?.textContent ||
+        likeButton?.textContent ||
+        likeButton?.getAttribute('aria-label') ||
+        likeButton?.getAttribute('title') ||
+        ''
+      )
         .replace(/\s+/g, ' ')
         .trim();
       const match = raw.match(/(\d[\d.,]*\s*[KMB]?)/i);
