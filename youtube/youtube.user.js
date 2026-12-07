@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.12
+// @version      2.0.13
 // @description  YouTube logo menu, navigation chips, topbar cleanup, description expansion and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -312,9 +312,13 @@
         button.addEventListener('click', event => {
           event.preventDefault();
           event.stopPropagation();
-          const current = [
-            ...container.querySelectorAll('yt-chip-cloud-chip-renderer'),
-          ].slice(-3)[Number(button.dataset.index)];
+          const currentChips = [
+            ...bar.querySelectorAll('yt-chip-cloud-chip-renderer'),
+          ];
+          const currentParent = currentChips[0]?.parentElement;
+          const current = currentChips
+            .filter(chip => chip.parentElement === currentParent)
+            .slice(-3)[Number(button.dataset.index)];
           if (current) clickChip(current);
         });
         clones.appendChild(button);
