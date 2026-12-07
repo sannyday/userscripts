@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.24
+// @version      2.0.25
 // @description  YouTube logo menu, navigation chips, watch header, comment cleanup and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -918,6 +918,13 @@
     tryTrigger(0);
   }
 
+  function alignOwner(watch) {
+    const owner = watch.querySelector('#owner ytd-video-owner-renderer');
+    const info = owner?.querySelector('#upload-info');
+    const sub = owner?.querySelector('#owner-sub-count');
+    if (info && sub && sub.parentElement !== info) info.appendChild(sub);
+  }
+
   function decorateComments(watch) {
     for (const comment of watch.querySelectorAll(
       'ytd-comment-renderer, ytd-comment-view-model'
@@ -999,6 +1006,7 @@
 
     ensureWatchHeader(target);
     ensureCommentSort(watch);
+    alignOwner(watch);
     decorateComments(watch);
   }
 
