@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.4
+// @version      2.0.5
 // @description  YouTube logo menu, topbar cleanup, description expansion and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -167,34 +167,76 @@
     }
   }
 
-  function ensureNavPanel() {
-    if (document.getElementById('beautify-nav-panel')) return;
+  const CARD_ACTIONS = [
+    { key: 'queue', label: 'Add to queue', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10v2H4V6zm0 5h10v2H4v-2zm0 5h7v2H4v-2zm12-5h2v3h3v2h-3v3h-2v-3h-3v-2h3v-3z"/></svg>' },
+    { key: 'later', label: 'Save to Watch later', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 5v5.2l4.3 2.5-1 1.7-5.3-3.1V7h2z"/></svg>' },
+    { key: 'playlist', label: 'Save to playlist', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12v2H4V6zm0 5h12v2H4v-2zm0 5h8v2H4v-2zm12-5 5 3-5 3v-6z"/></svg>' },
+    { key: 'share', label: 'Share', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 00-2.4 1.2l-6.2-3.6a3 3 0 000-2.4l6.2-3.6A3 3 0 1015 5c0 .3 0 .5.1.7L8.8 9.4a3 3 0 100 5.2l6.3 3.7c-.1.2-.1.4-.1.7a3 3 0 103-3z"/></svg>' },
+    { key: 'notinterested', label: 'Not interested', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-4 8 4 8H3V4zm2 2v12h12l-3-6 3-6H5z"/></svg>' },
+    { key: 'dontrecommend', label: "Don't recommend channel", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4.4 0-8 2.2-8 5v3h16v-3c0-2.8-3.6-5-8-5zM18 4h5v2h-5V4z"/></svg>' },
+    { key: 'report', label: 'Report', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18h2v-7h4l1 2h5V6h-5l-1-2H5z"/></svg>' },
+  ];
 
-    const icons = {
-      Home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3L12 3z"/></svg>',
-      Subscriptions: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h10v2H4v-2zm13 0 4 2.5-4 2.5v-5z"/></svg>',
-      Playlists: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12v2H4V6zm0 5h12v2H4v-2zm0 5h8v2H4v-2zm12-5 5 3-5 3v-6z"/></svg>',
-      'Watch Later': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 5v5.2l4.3 2.5-1 1.7-5.3-3.1V7h2z"/></svg>',
-      History: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 108 8h2A10 10 0 1112 2c2.4 0 4.6.8 6.3 2.2L21 1v6h-6l2-2A8 8 0 0012 4zm-1 3h2v5.2l4 2.3-1 1.7-5-2.9V7z"/></svg>',
-    };
+  const ACTION_LABELS = {
+    queue: ['add to queue', 'добавить в очередь'],
+    later: ['save to watch later', 'сохранить в посмотреть позже', 'посмотреть позже'],
+    playlist: ['save to playlist', 'сохранить в плейлист'],
+    share: ['share', 'поделиться'],
+    notinterested: ['not interested', 'не интересует'],
+    dontrecommend: ["don't recommend channel", 'не рекомендовать канал'],
+    report: ['report', 'пожаловаться'],
+  };
 
-    const nav = document.createElement('nav');
-    nav.id = 'beautify-nav-panel';
-    nav.setAttribute('aria-label', 'YouTube shortcuts');
-    for (const { label, href } of MENU_LINKS) {
-      const link = document.createElement('a');
-      link.href = href;
-      link.dataset.label = label;
-      link.setAttribute('aria-label', label);
-      link.innerHTML = icons[label] || '';
-      nav.appendChild(link);
+  const isVisible = el => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+
+  async function runCardAction(card, key) {
+    const menuButton = card.querySelector('.ytLockupMetadataViewModelMenuButton button');
+    if (!menuButton) return;
+    const labels = ACTION_LABELS[key] || [];
+    menuButton.click();
+    await new Promise(resolve => setTimeout(resolve, 180));
+
+    const items = [...document.querySelectorAll(
+      'tp-yt-paper-item, ytd-menu-service-item-renderer, ytd-menu-navigation-item-renderer, [role="menuitem"]'
+    )].filter(isVisible);
+
+    const target = items.find(item => {
+      const value = (item.innerText || '').trim().toLowerCase();
+      return value && labels.some(label => value.includes(label));
+    });
+
+    if (target) target.click();
+    else menuButton.click();
+  }
+
+  function addCardActions() {
+    for (const card of document.querySelectorAll('ytd-rich-item-renderer')) {
+      const row = card.querySelector('.ytContentMetadataViewModelMetadataRow');
+      if (!row || row.querySelector('.beautify-card-actions')) continue;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'beautify-card-actions';
+      for (const action of CARD_ACTIONS) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.label = action.label;
+        button.setAttribute('aria-label', action.label);
+        button.innerHTML = action.icon;
+        button.addEventListener('click', event => {
+          event.preventDefault();
+          event.stopPropagation();
+          runCardAction(card, action.key);
+        });
+        wrapper.appendChild(button);
+      }
+      row.appendChild(wrapper);
     }
-    document.body.appendChild(nav);
   }
 
   function run() {
     removeLegacyChips();
-    ensureNavPanel();
+    document.getElementById('beautify-nav-panel')?.remove();
+    addCardActions();
     removeAutoDubbed();
     moveLogo();
     cleanTopbar();

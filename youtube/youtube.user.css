@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.11
+@version        2.0.12
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -1326,6 +1326,89 @@
 
   #beautify-nav-panel a:hover::after,
   #beautify-nav-panel a:focus::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* Remove the bottom panel; put per-card menu actions under the date line. */
+@-moz-document domain("youtube.com") {
+  #beautify-nav-panel {
+    display: none !important;
+  }
+
+  /* Keep the native menu button in the DOM for programmatic actions, but invisible. */
+  ytd-rich-item-renderer .ytLockupMetadataViewModelMenuButton {
+    position: absolute !important;
+    display: block !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+  }
+
+  ytd-rich-item-renderer .beautify-card-actions {
+    flex: 0 0 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 2px !important;
+    width: 100% !important;
+    margin: 4px 0 0 !important;
+    padding: 0 !important;
+  }
+
+  ytd-rich-item-renderer .beautify-card-actions button {
+    position: relative;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 22px !important;
+    height: 22px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: #908caa !important;
+    cursor: pointer !important;
+  }
+
+  ytd-rich-item-renderer .beautify-card-actions button:hover {
+    color: #EA9A97 !important;
+    background: #26233a !important;
+  }
+
+  ytd-rich-item-renderer .beautify-card-actions svg {
+    width: 16px !important;
+    height: 16px !important;
+    fill: currentColor !important;
+  }
+
+  ytd-rich-item-renderer .beautify-card-actions button::after {
+    content: attr(data-label);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    padding: 4px 8px;
+    background: #26233a;
+    color: #e0def4;
+    border: 1px solid rgba(224, 222, 244, .12);
+    font-size: 11px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .12s, transform .12s;
+    z-index: 10;
+  }
+
+  ytd-rich-item-renderer .beautify-card-actions button:hover::after,
+  ytd-rich-item-renderer .beautify-card-actions button:focus::after {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
   }
