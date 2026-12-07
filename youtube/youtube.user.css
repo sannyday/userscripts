@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.25
+@version        2.0.26
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -100,12 +100,8 @@
 
   ytd-watch-metadata ytd-segmented-like-dislike-button-renderer,
   ytd-watch-metadata ytd-segmented-like-dislike-button-renderer *,
-  ytd-watch-metadata ytd-like-button-renderer,
-  ytd-watch-metadata ytd-like-button-renderer *,
   ytd-watch-metadata #segmented-like-button,
-  ytd-watch-metadata #segmented-like-button *,
-  ytd-watch-metadata #like-button,
-  ytd-watch-metadata #like-button * {
+  ytd-watch-metadata #segmented-like-button * {
     pointer-events: none !important;
     background: transparent !important;
     border-color: transparent !important;
@@ -114,13 +110,8 @@
   ytd-watch-metadata ytd-segmented-like-dislike-button-renderer yt-icon,
   ytd-watch-metadata ytd-segmented-like-dislike-button-renderer svg,
   ytd-watch-metadata ytd-segmented-like-dislike-button-renderer img,
-  ytd-watch-metadata ytd-like-button-renderer yt-icon,
-  ytd-watch-metadata ytd-like-button-renderer svg,
   ytd-watch-metadata #segmented-like-button yt-icon,
-  ytd-watch-metadata #like-button yt-icon,
-  ytd-watch-metadata ytd-dislike-button-renderer,
-  ytd-watch-metadata #segmented-dislike-button,
-  ytd-watch-metadata #dislike-button {
+  ytd-watch-metadata #segmented-dislike-button {
     display: none !important;
   }
 
@@ -182,6 +173,36 @@
     height: auto !important;
     max-height: none !important;
     overflow: visible !important;
+  }
+
+  ytd-watch-metadata #owner ytd-video-owner-renderer {
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+  }
+
+  ytd-watch-metadata #owner #upload-info {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    min-width: 0 !important;
+  }
+
+  ytd-watch-metadata #owner #channel-name {
+    flex: 0 1 auto !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1.2 !important;
+  }
+
+  ytd-watch-metadata #owner #owner-sub-count {
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1.2 !important;
+    text-align: left !important;
   }
 
   /* 3. Hide related videos and let the video use the full width */

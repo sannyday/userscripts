@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.21
+// @version      2.0.22
 // @description  YouTube logo menu, navigation chips, watch header, comment cleanup and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -465,18 +465,22 @@
       background: #26233a !important;
     }
 
-    #beautify-watch-avatar img {
+    #beautify-watch-avatar img,
+    #beautify-watch-avatar yt-img-shadow,
+    #beautify-watch-avatar yt-img-shadow img {
       display: block !important;
       width: 32px !important;
       height: 32px !important;
       border-radius: 0 !important;
       object-fit: cover !important;
+      overflow: hidden !important;
     }
 
     #beautify-comment-sort {
       display: flex !important;
       align-items: center !important;
       gap: 2px !important;
+      margin-left: auto !important;
     }
 
     #beautify-comment-sort button {
@@ -580,8 +584,8 @@
     }
 
     .beautify-comment-likes {
-      display: inline-flex !important;
-      align-items: center !important;
+      display: inline-block !important;
+      vertical-align: baseline !important;
       margin-left: 6px !important;
       color: #908caa !important;
       font-size: 12px !important;
@@ -679,20 +683,44 @@
     const avatarSrcset =
       avatarImg?.srcset || avatarShadow?.getAttribute('srcset') || '';
 
+    const shadowSource = avatarBtn?.querySelector('yt-img-shadow');
     let avatar = header.querySelector('#beautify-watch-avatar');
-    if (!avatar && avatarSrc) {
+    if (!avatar && (avatarSrc || shadowSource)) {
       avatar = document.createElement('a');
       avatar.id = 'beautify-watch-avatar';
       avatar.href = '/feed/you';
       avatar.setAttribute('aria-label', 'Account');
-      const image = document.createElement('img');
-      image.alt = '';
-      avatar.appendChild(image);
+      avatar.setAttribute('tabindex', '0');
       header.appendChild(avatar);
     }
-    if (avatar && avatarSrc) {
+
+    if (avatar) {
+      if (!avatar.firstElementChild && (shadowSource || avatarSrc)) {
+        if (shadowSource) {
+          const clone = shadowSource.cloneNode(true);
+          clone.removeAttribute('id');
+          if (avatarSrc) clone.setAttribute('src', avatarSrc);
+          if (avatarSrcset) clone.setAttribute('srcset', avatarSrcset);
+          avatar.appendChild(clone);
+        } else {
+          const image = document.createElement('img');
+          image.alt = '';
+          image.src = avatarSrc;
+          if (avatarSrcset) image.srcset = avatarSrcset;
+          avatar.appendChild(image);
+        }
+      }
+
+      const clonedShadow = avatar.querySelector('yt-img-shadow');
+      if (clonedShadow && avatarSrc) {
+        if (clonedShadow.getAttribute('src') !== avatarSrc) {
+          clonedShadow.setAttribute('src', avatarSrc);
+        }
+        if (avatarSrcset) clonedShadow.setAttribute('srcset', avatarSrcset);
+      }
+
       const image = avatar.querySelector('img');
-      if (image && image.getAttribute('src') !== avatarSrc) {
+      if (image && avatarSrc && image.getAttribute('src') !== avatarSrc) {
         image.src = avatarSrc;
         if (avatarSrcset) image.srcset = avatarSrcset;
       }
@@ -765,12 +793,8 @@
     }
 
     const sortRoot = findSortRoot(commentsHeader);
-    if (sortRoot) {
-      sortRoot.classList.add('beautify-native-sort');
-      if (group.parentElement !== sortRoot.parentElement) {
-        sortRoot.parentElement.insertBefore(group, sortRoot);
-      }
-    } else if (group.parentElement !== commentsHeader) {
+    if (sortRoot) sortRoot.classList.add('beautify-native-sort');
+    if (group.parentElement !== commentsHeader) {
       commentsHeader.appendChild(group);
     }
 
@@ -931,7 +955,9 @@
       if (!badge) {
         badge = document.createElement('span');
         badge.className = 'beautify-comment-likes';
-        anchor.insertAdjacentElement('afterend', badge);
+        if (time) time.insertAdjacentElement('afterend', badge);
+        else if (header) header.appendChild(badge);
+        else anchor.insertAdjacentElement('afterend', badge);
       }
       badge.textContent = `· ${value}`;
     }
