@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.18
+@version        2.0.19
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -922,7 +922,9 @@
     display: none !important;
   }
 
-  ytd-feed-filter-chip-bar-renderer #chips > yt-chip-cloud-chip-renderer {
+  ytd-feed-filter-chip-bar-renderer #chips > yt-chip-cloud-chip-renderer,
+  ytd-feed-filter-chip-bar-renderer #chips-content > yt-chip-cloud-chip-renderer,
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-scroller > yt-chip-cloud-chip-renderer {
     flex: 0 0 auto !important;
   }
 
