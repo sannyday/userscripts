@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.7
+// @version      2.0.8
 // @description  YouTube logo menu, topbar cleanup, description expansion and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -168,13 +168,11 @@
   }
 
   const CARD_ACTIONS = [
-    { key: 'queue', label: 'Add to queue', path: 'M4 6h10v2H4V6zm0 5h10v2H4v-2zm0 5h7v2H4v-2zm12-5h2v3h3v2h-3v3h-2v-3h-3v-2h3v-3z' },
     { key: 'later', label: 'Save to Watch later', path: 'M12 2a10 10 0 100 20 10 10 0 000-20zm1 5v5.2l4.3 2.5-1 1.7-5.3-3.1V7h2z' },
     { key: 'playlist', label: 'Save to playlist', path: 'M4 6h12v2H4V6zm0 5h12v2H4v-2zm0 5h8v2H4v-2zm12-5 5 3-5 3v-6z' },
     { key: 'share', label: 'Share', path: 'M18 16a3 3 0 00-2.4 1.2l-6.2-3.6a3 3 0 000-2.4l6.2-3.6A3 3 0 1015 5c0 .3 0 .5.1.7L8.8 9.4a3 3 0 100 5.2l6.3 3.7c-.1.2-.1.4-.1.7a3 3 0 103-3z' },
     { key: 'notinterested', label: 'Not interested', path: 'M3 4h18l-4 8 4 8H3V4zm2 2v12h12l-3-6 3-6H5z' },
     { key: 'dontrecommend', label: "Don't recommend channel", path: 'M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4.4 0-8 2.2-8 5v3h16v-3c0-2.8-3.6-5-8-5zM18 4h5v2h-5V4z' },
-    { key: 'report', label: 'Report', path: 'M5 3v18h2v-7h4l1 2h5V6h-5l-1-2H5z' },
   ];
 
   function createIcon(pathData) {

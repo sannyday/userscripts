@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.13
+@version        2.0.14
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -1433,5 +1433,19 @@
     height: auto !important;
     max-height: none !important;
     overflow: visible !important;
+  }
+}
+
+/* Show action icons (the global metadata SVG hide rule was hitting them too). */
+@-moz-document domain("youtube.com") {
+  ytd-rich-item-renderer .beautify-card-actions {
+    justify-content: flex-end !important;
+  }
+
+  ytd-rich-item-renderer .beautify-card-actions svg {
+    display: block !important;
+    width: 16px !important;
+    height: 16px !important;
+    fill: currentColor !important;
   }
 }
