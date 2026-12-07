@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.10
+@version        2.0.11
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -1219,5 +1219,114 @@
   /* Add ~20px to the existing row gap. */
   ytd-rich-grid-row {
     margin-bottom: 44px !important;
+  }
+}
+
+/* Final spacing, chip geometry, hover colour and bottom icon panel. */
+@-moz-document domain("youtube.com") {
+  ytd-rich-grid-row {
+    margin-bottom: 64px !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeChip > *:not(.ytChipShapeText) {
+    display: none !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer #chip-shape-container,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer chip-shape,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer button,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeChip {
+    width: fit-content !important;
+    max-width: max-content !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeChip {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeText {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer:not(.iron-selected):not([selected]):hover .ytChipShapeChip {
+    background: #9ccfd8 !important;
+    color: #191724 !important;
+  }
+
+  ytd-rich-item-renderer .ytLockupMetadataViewModelMenuButton {
+    display: none !important;
+  }
+
+  ytd-rich-item-renderer .ytLockupMetadataViewModelTextContainer {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+    padding-right: 0 !important;
+  }
+
+  #beautify-nav-panel {
+    position: fixed;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    background: #191724;
+    border: 1px solid rgba(224, 222, 244, .12);
+    border-radius: 0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+    z-index: 2147483647;
+    font-family: "Roboto", "Arial", sans-serif;
+  }
+
+  #beautify-nav-panel a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    color: #9ccfd8 !important;
+    text-decoration: none !important;
+  }
+
+  #beautify-nav-panel a:hover {
+    background: #26233a;
+    color: #EA9A97 !important;
+  }
+
+  #beautify-nav-panel svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+
+  #beautify-nav-panel a::after {
+    content: attr(data-label);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    padding: 4px 8px;
+    background: #26233a;
+    color: #e0def4;
+    border: 1px solid rgba(224, 222, 244, .12);
+    font-size: 11px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .12s, transform .12s;
+    z-index: 2;
+  }
+
+  #beautify-nav-panel a:hover::after,
+  #beautify-nav-panel a:focus::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
   }
 }

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.3
+// @version      2.0.4
 // @description  YouTube logo menu, topbar cleanup, description expansion and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -167,9 +167,34 @@
     }
   }
 
+  function ensureNavPanel() {
+    if (document.getElementById('beautify-nav-panel')) return;
+
+    const icons = {
+      Home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3L12 3z"/></svg>',
+      Subscriptions: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h10v2H4v-2zm13 0 4 2.5-4 2.5v-5z"/></svg>',
+      Playlists: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12v2H4V6zm0 5h12v2H4v-2zm0 5h8v2H4v-2zm12-5 5 3-5 3v-6z"/></svg>',
+      'Watch Later': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 5v5.2l4.3 2.5-1 1.7-5.3-3.1V7h2z"/></svg>',
+      History: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 108 8h2A10 10 0 1112 2c2.4 0 4.6.8 6.3 2.2L21 1v6h-6l2-2A8 8 0 0012 4zm-1 3h2v5.2l4 2.3-1 1.7-5-2.9V7z"/></svg>',
+    };
+
+    const nav = document.createElement('nav');
+    nav.id = 'beautify-nav-panel';
+    nav.setAttribute('aria-label', 'YouTube shortcuts');
+    for (const { label, href } of MENU_LINKS) {
+      const link = document.createElement('a');
+      link.href = href;
+      link.dataset.label = label;
+      link.setAttribute('aria-label', label);
+      link.innerHTML = icons[label] || '';
+      nav.appendChild(link);
+    }
+    document.body.appendChild(nav);
+  }
+
   function run() {
     removeLegacyChips();
-    moveMenuIntoMetadataRow();
+    ensureNavPanel();
     removeAutoDubbed();
     moveLogo();
     cleanTopbar();
