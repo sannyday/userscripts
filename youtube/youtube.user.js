@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.9
+// @version      2.0.10
 // @description  YouTube logo menu, navigation chips, topbar cleanup, description expansion and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -297,7 +297,24 @@
     if (nav.parentElement !== container) container.appendChild(nav);
 
     for (const chip of chips) chip.classList.remove('beautify-chip-right-start');
-    chips.at(-3)?.classList.add('beautify-chip-right-start');
+
+    let breakEl = [...container.children].find(el =>
+      el.classList.contains('beautify-chip-break')
+    );
+    const tailStart = chips.at(-3);
+    if (tailStart) {
+      tailStart.classList.add('beautify-chip-right-start');
+      if (!breakEl) {
+        breakEl = document.createElement('div');
+        breakEl.className = 'beautify-chip-break';
+        breakEl.setAttribute('aria-hidden', 'true');
+      }
+      if (breakEl.nextElementSibling !== tailStart) {
+        tailStart.before(breakEl);
+      }
+    } else {
+      breakEl?.remove();
+    }
 
     const lastChip = chips[chips.length - 1];
     const wrapped =

@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.15
+@version        2.0.16
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -1382,7 +1382,7 @@
 
   ytd-rich-item-renderer .beautify-card-actions button:hover {
     color: #EA9A97 !important;
-    background: #26233a !important;
+    background: #37272A !important;
   }
 
   ytd-rich-item-renderer .beautify-card-actions svg {
@@ -1456,6 +1456,26 @@
   }
 }
 
+/* Home chip bar: force the tail onto its own row, with a small row gap. */
+@-moz-document domain("youtube.com") {
+  ytd-feed-filter-chip-bar-renderer #chips,
+  ytd-feed-filter-chip-bar-renderer #chips-content,
+  ytd-feed-filter-chip-bar-renderer #scroll-container {
+    row-gap: 4px !important;
+    column-gap: 0 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-break {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    pointer-events: none !important;
+  }
+}
+
 /* Home chip bar: right-aligned tail chips plus navigation chips. */
 @-moz-document domain("youtube.com") {
   ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.beautify-chip-right-start,
@@ -1513,5 +1533,16 @@
   ytd-feed-filter-chip-bar-renderer .beautify-chip-nav .beautify-chip-link.is-active {
     background: #EA9A97 !important;
     color: #191724 !important;
+  }
+}
+
+/* Keep video rows separated so card hover backgrounds never touch neighbours. */
+@-moz-document domain("youtube.com") {
+  ytd-rich-grid-renderer #contents {
+    row-gap: 64px !important;
+  }
+
+  ytd-rich-grid-row {
+    margin-bottom: 0 !important;
   }
 }
