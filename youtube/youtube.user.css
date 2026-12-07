@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.4
+@version        2.0.5
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -785,6 +785,11 @@
     position: relative !important;
   }
 
+  ytd-rich-item-renderer .ytLockupMetadataViewModelHost,
+  ytd-rich-item-renderer .ytLockupViewModelMetadata {
+    position: static !important;
+  }
+
   ytd-rich-item-renderer .ytLockupMetadataViewModelAvatar {
     position: absolute !important;
     top: 8px !important;
@@ -825,14 +830,33 @@
 
 /* Home filter chips: pine base, smaller text, no gaps. */
 @-moz-document domain("youtube.com") {
-  ytd-feed-filter-chip-bar-renderer {
+  ytd-feed-filter-chip-bar-renderer,
+  ytd-app .with-chipbar {
     background: #191724 !important;
+    background-image: none !important;
   }
 
   ytd-feed-filter-chip-bar-renderer #chips,
   ytd-feed-filter-chip-bar-renderer #chips > * {
     gap: 0 !important;
     margin: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer * {
+    padding-right: 0 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected] {
+    background: #EA9A97 !important;
+    color: #191724 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected #chip-shape-container,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected] #chip-shape-container {
+    background: #EA9A97 !important;
+    color: #191724 !important;
   }
 
   ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer,
