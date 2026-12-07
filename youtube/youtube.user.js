@@ -529,7 +529,10 @@
     }
 
     ytd-comment-renderer #menu,
+    ytd-comment-renderer #menu-button,
     ytd-comment-renderer #action-menu,
+    ytd-comment-renderer [aria-label="Action menu"],
+    ytd-comment-renderer [aria-label="Меню действий"],
     ytd-comment-renderer ytd-menu-renderer,
     ytd-comment-view-model #menu,
     ytd-comment-view-model #action-menu,
