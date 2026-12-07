@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.1
+// @version      2.0.2
 // @description  YouTube logo menu, topbar cleanup, description expansion and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -134,7 +134,7 @@
       for (const el of row.querySelectorAll('span, div, a')) {
         if (el.children.length) continue;
         const value = (el.textContent || '').trim().toLowerCase();
-        if (/^(auto[- ]?dubb(ed|ing)|автодубляж|автоматическ(ая|ий) (дубляж|озвучка))/.test(value)) {
+        if (/auto[- ]?dubb|автодубл|автоматическ(ая|ий|ое).*(дубляж|озвуч)/i.test(value)) {
           (el.closest('.ytAttributedStringHost') || el).remove();
         }
       }

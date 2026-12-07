@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.8
+@version        2.0.9
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -1109,6 +1109,73 @@
   ytd-rich-grid-row {
     margin-bottom: 12px !important;
     padding-bottom: 0 !important;
+  }
+
+  ytd-rich-item-renderer {
+    margin-bottom: 0 !important;
+  }
+}
+
+/* Final caption/chip/menu refinements. */
+@-moz-document domain("youtube.com") {
+  /* Balanced chip padding. */
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeChip,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeText {
+    padding-right: 8px !important;
+  }
+
+  /* Channel left, then views + date together on the next line, left aligned. */
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow {
+    justify-content: flex-start !important;
+    align-items: center !important;
+  }
+
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > .ytAttributedStringHost:not(:first-child) {
+    text-align: left !important;
+  }
+
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > .ytAttributedStringHost:not(:first-child):not(:last-child)::after {
+    content: " · ";
+    color: #908caa;
+    white-space: pre;
+  }
+
+  /* Put the three-dot text control over the preview, top-right. */
+  ytd-rich-item-renderer .ytLockupMetadataViewModelMenuButton {
+    position: absolute !important;
+    top: 8px !important;
+    right: 8px !important;
+    left: auto !important;
+    z-index: 5 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 24px !important;
+    min-width: 24px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  ytd-rich-item-renderer .ytLockupMetadataViewModelMenuButton button {
+    width: 24px !important;
+    min-width: 24px !important;
+    height: 24px !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  ytd-rich-item-renderer .ytLockupMetadataViewModelTextContainer {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+    padding-right: 0 !important;
+  }
+
+  /* Restore a sane half-gap instead of touching the items themselves. */
+  ytd-rich-grid-row {
+    margin-bottom: 24px !important;
   }
 
   ytd-rich-item-renderer {
