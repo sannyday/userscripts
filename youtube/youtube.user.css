@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.12
+@version        2.0.13
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -1411,5 +1411,27 @@
   ytd-rich-item-renderer .beautify-card-actions button:focus::after {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* Let the metadata row grow to contain the per-card action icons. */
+@-moz-document domain("youtube.com") {
+  ytd-rich-item-renderer,
+  ytd-rich-item-renderer #content,
+  ytd-rich-item-renderer .ytLockupViewModelHost,
+  ytd-rich-item-renderer .ytLockupMetadataViewModelHost,
+  ytd-rich-item-renderer .ytLockupMetadataViewModelTextContainer,
+  ytd-rich-item-renderer .ytLockupMetadataViewModelMetadata,
+  ytd-rich-item-renderer .ytContentMetadataViewModelHost,
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  ytd-rich-item-renderer .beautify-card-actions {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
   }
 }
