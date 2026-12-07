@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.6
+@version        2.0.7
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -959,5 +959,71 @@
   ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow .ytContentMetadataViewModelLeadingIcon,
   ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow .ytContentMetadataViewModelDelimiter {
     display: none !important;
+  }
+}
+
+/* Two chip rows with reserved header height; active chip uses its shape. */
+@-moz-document domain("youtube.com") {
+  ytd-feed-filter-chip-bar-renderer {
+    height: 64px !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer #chips-wrapper,
+  ytd-feed-filter-chip-bar-renderer #chips-content,
+  ytd-feed-filter-chip-bar-renderer #scroll-container,
+  ytd-feed-filter-chip-bar-renderer #chips {
+    height: 64px !important;
+    max-height: 64px !important;
+    overflow: visible !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer #chips {
+    display: flex !important;
+    flex-wrap: wrap !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer #chips-content {
+    flex-wrap: wrap !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer #right-arrow,
+  ytd-feed-filter-chip-bar-renderer #right-arrow-button,
+  ytd-feed-filter-chip-bar-renderer [id*="right-arrow"] {
+    display: none !important;
+  }
+
+  ytd-rich-grid-renderer #header.ytd-rich-grid-renderer {
+    height: 64px !important;
+    min-height: 64px !important;
+    max-height: none !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected] {
+    background: #EA9A97 !important;
+    color: #191724 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected .ytChipShapeChip,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected] .ytChipShapeChip,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected .ytChipShapeActive,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected] .ytChipShapeActive {
+    background: #EA9A97 !important;
+    color: #191724 !important;
+  }
+}
+
+/* Long channel names wrap inside their own card. */
+@-moz-document domain("youtube.com") {
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow,
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > .ytAttributedStringHost,
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > .ytAttributedStringHost * {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
   }
 }
