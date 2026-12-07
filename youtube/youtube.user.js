@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.13
+// @version      2.0.14
 // @description  YouTube logo menu, navigation chips, topbar cleanup, description expansion and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -366,8 +366,14 @@
         event => {
           if (event.deltaY === 0) return;
           if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-          if (container.scrollWidth <= container.clientWidth) return;
-          container.scrollLeft += event.deltaY;
+          const max = container.scrollWidth - container.clientWidth;
+          if (max <= 0) return;
+          const next = Math.max(
+            0,
+            Math.min(max, container.scrollLeft + event.deltaY)
+          );
+          if (next === container.scrollLeft) return;
+          container.scrollLeft = next;
           event.preventDefault();
         },
         { passive: false }
