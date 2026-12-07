@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.3
+@version        2.0.4
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -775,5 +775,80 @@
 
   ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > :first-child {
     flex: 0 0 100% !important;
+  }
+}
+
+/* Home cards: square channel avatar over the preview's left corner. */
+@-moz-document domain("youtube.com") {
+  ytd-rich-item-renderer,
+  ytd-rich-item-renderer .ytLockupViewModelHost {
+    position: relative !important;
+  }
+
+  ytd-rich-item-renderer .ytLockupMetadataViewModelAvatar {
+    position: absolute !important;
+    top: 8px !important;
+    left: 8px !important;
+    z-index: 4 !important;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    margin: 0 !important;
+  }
+
+  ytd-rich-item-renderer .ytLockupMetadataViewModelAvatar *,
+  ytd-rich-item-renderer .ytLockupMetadataViewModelAvatar img,
+  ytd-rich-item-renderer yt-avatar-shape,
+  ytd-rich-item-renderer yt-decorated-avatar-view-model,
+  ytd-rich-item-renderer .ytSpecAvatarShapeHost,
+  ytd-rich-item-renderer .ytSpecAvatarShapeImage,
+  ytd-rich-item-renderer .ytSpecAvatarShapeAvatarSizeMedium {
+    border-radius: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* Square the hover/preview area. */
+  ytd-rich-item-renderer yt-touch-feedback-shape,
+  ytd-rich-item-renderer .ytSpecTouchFeedbackShapeHost,
+  ytd-rich-item-renderer .ytSpecTouchFeedbackShapeHoverEffect,
+  ytd-rich-item-renderer .ytSpecTouchFeedbackShapeStroke,
+  ytd-rich-item-renderer .ytSpecTouchFeedbackShapeFill,
+  ytd-rich-item-renderer .ytThumbnailViewModelHost,
+  ytd-rich-item-renderer .ytThumbnailViewModelImage,
+  ytd-rich-item-renderer .ytLockupViewModelContentImage,
+  ytd-rich-item-renderer ytd-thumbnail,
+  ytd-rich-item-renderer #thumbnail {
+    border-radius: 0 !important;
+  }
+}
+
+/* Home filter chips: pine base, smaller text, no gaps. */
+@-moz-document domain("youtube.com") {
+  ytd-feed-filter-chip-bar-renderer {
+    background: #191724 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer #chips,
+  ytd-feed-filter-chip-bar-renderer #chips > * {
+    gap: 0 !important;
+    margin: 0 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer #chip-shape-container,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeChip,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeHost {
+    background: #191724 !important;
+    color: #e0def4 !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    font-size: 12px !important;
+    min-height: 28px !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer *,
+  ytd-feed-filter-chip-bar-renderer .ytChipShapeChip * {
+    font-size: 12px !important;
   }
 }
