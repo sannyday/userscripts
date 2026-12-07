@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.17
+@version        2.0.18
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -659,9 +659,14 @@
 
   /* Let the caption and the action row grow instead of clipping. */
   ytd-rich-item-renderer #content,
+  ytd-rich-item-renderer #details,
+  ytd-rich-item-renderer #meta,
+  ytd-rich-item-renderer #title-wrapper,
   ytd-rich-item-renderer ytd-rich-grid-media,
   ytd-rich-item-renderer yt-lockup-view-model,
   ytd-rich-item-renderer .yt-lockup-view-model,
+  ytd-rich-item-renderer yt-lockup-metadata-view-model,
+  ytd-rich-item-renderer .yt-lockup-metadata-view-model,
   ytd-rich-item-renderer .ytLockupViewModelHost,
   ytd-rich-item-renderer .ytLockupViewModelMetadata,
   ytd-rich-item-renderer .ytLockupMetadataViewModelHost,
