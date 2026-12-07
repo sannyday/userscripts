@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.5
+@version        2.0.6
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -874,5 +874,90 @@
   ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer *,
   ytd-feed-filter-chip-bar-renderer .ytChipShapeChip * {
     font-size: 12px !important;
+  }
+}
+
+/* Two chip rows, no right arrow, and visible selection. */
+@-moz-document domain("youtube.com") {
+  ytd-feed-filter-chip-bar-renderer,
+  ytd-feed-filter-chip-bar-renderer #chips-wrapper,
+  ytd-feed-filter-chip-bar-renderer #chips {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer #chips {
+    flex-wrap: wrap !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer #right-arrow,
+  ytd-feed-filter-chip-bar-renderer #right-arrow-button,
+  ytd-feed-filter-chip-bar-renderer [id*="right-arrow"],
+  ytd-feed-filter-chip-bar-renderer .right-arrow {
+    display: none !important;
+  }
+}
+
+/* Selected chip must win over the later generic chip background. */
+@-moz-document domain("youtube.com") {
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected],
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[aria-selected="true"],
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[aria-checked="true"],
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer:has([selected]),
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer:has([aria-selected="true"]) {
+    background: #EA9A97 !important;
+    color: #191724 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected *,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected] *,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[aria-selected="true"] *,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[aria-checked="true"] * {
+    color: #191724 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected #chip-shape-container,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected] #chip-shape-container,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[aria-selected="true"] #chip-shape-container,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[aria-checked="true"] #chip-shape-container {
+    background: #EA9A97 !important;
+    color: #191724 !important;
+  }
+}
+
+/* Caption area: remove small icons, one metadata item per line, use menu space. */
+@-moz-document domain("youtube.com") {
+  ytd-rich-item-renderer .ytLockupMetadataViewModelMenuButton {
+    display: none !important;
+  }
+
+  ytd-rich-item-renderer .ytLockupMetadataViewModelTextContainer {
+    width: 100% !important;
+    max-width: none !important;
+    flex: 1 1 100% !important;
+  }
+
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    left: 0 !important;
+  }
+
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > .ytAttributedStringHost {
+    display: block !important;
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    text-align: left !important;
+  }
+
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow svg,
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow yt-icon,
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow .ytIconWrapperHost,
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow .ytContentMetadataViewModelLeadingIcon,
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow .ytContentMetadataViewModelDelimiter {
+    display: none !important;
   }
 }
