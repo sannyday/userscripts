@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.16
+@version        2.0.17
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -146,13 +146,7 @@
     --ytd-rich-grid-posts-per-row: 6 !important;
   }
 
-  ytd-rich-grid-renderer #contents {
-    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-  }
-
-
   /* Show full video titles/captions. */
-  ytd-rich-item-renderer #video-title,
   ytd-video-renderer #video-title,
   ytd-grid-video-renderer #video-title {
     white-space: normal !important;
@@ -177,58 +171,6 @@
     width: 100% !important;
   }
 
-
-  /* Home cards: full titles and a separate channel/views line. */
-  ytd-rich-item-renderer yt-content-metadata-view-model__metadata-row {
-    display: flex !important;
-    flex-wrap: wrap !important;
-  }
-
-  ytd-rich-item-renderer yt-content-metadata-view-model__metadata-row > :first-child {
-    flex: 0 0 100% !important;
-  }
-
-  ytd-rich-item-renderer .yt-content-metadata-view-model__metadata-row {
-    display: flex !important;
-    flex-wrap: wrap !important;
-  }
-
-  ytd-rich-item-renderer .yt-content-metadata-view-model__metadata-row > :first-child {
-    flex: 0 0 100% !important;
-  }
-
-  ytd-rich-item-renderer yt-content-metadata-view-model,
-  ytd-rich-item-renderer .yt-content-metadata-view-model {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-  }
-
-  ytd-rich-item-renderer ytd-video-meta-block #byline-container,
-  ytd-rich-item-renderer ytd-video-meta-block #metadata {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-  }
-
-  ytd-rich-item-renderer ytd-video-meta-block #metadata-line {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-  }
-
-  ytd-rich-item-renderer #video-title,
-  ytd-rich-item-renderer yt-lockup-metadata-view-model__title,
-  ytd-rich-item-renderer .yt-lockup-metadata-view-model__title,
-  ytd-rich-item-renderer yt-lockup-view-model h3,
-  ytd-rich-item-renderer h3 a {
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: unset !important;
-    -webkit-line-clamp: unset !important;
-    display: block !important;
-  }
 
   /* Logo menu */
   #beautify-logo-menu {
@@ -698,56 +640,31 @@
 
 }
 
+/* ── Home cards ───────────────────────────────────────────────────── */
 @-moz-document domain("youtube.com") {
-  /* Keep card titles and their captions from overlapping. */
-  ytd-rich-item-renderer {
-    height: auto !important;
+  ytd-rich-grid-renderer #contents {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    row-gap: 48px !important;
   }
 
+  ytd-rich-grid-row {
+    margin-bottom: 0 !important;
+  }
+
+  ytd-rich-item-renderer {
+    position: relative !important;
+    height: auto !important;
+    margin-bottom: 0 !important;
+  }
+
+  /* Let the caption and the action row grow instead of clipping. */
   ytd-rich-item-renderer #content,
   ytd-rich-item-renderer ytd-rich-grid-media,
   ytd-rich-item-renderer yt-lockup-view-model,
   ytd-rich-item-renderer .yt-lockup-view-model,
-  ytd-rich-item-renderer yt-lockup-metadata-view-model,
-  ytd-rich-item-renderer .yt-lockup-metadata-view-model,
-  ytd-rich-item-renderer #details,
-  ytd-rich-item-renderer #meta,
-  ytd-rich-item-renderer #title-wrapper {
-    max-height: none !important;
-    overflow: visible !important;
-  }
-
-  ytd-rich-item-renderer #metadata,
-  ytd-rich-item-renderer #meta,
-  ytd-rich-item-renderer #byline-container,
-  ytd-rich-item-renderer ytd-video-meta-block,
-  ytd-rich-item-renderer yt-content-metadata-view-model,
-  ytd-rich-item-renderer .yt-content-metadata-view-model {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-
-  ytd-rich-item-renderer #metadata-line,
-  ytd-rich-item-renderer .yt-content-metadata-view-model__metadata-row {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
-  }
-
-  ytd-rich-item-renderer #metadata > :first-child,
-  ytd-rich-item-renderer #metadata-line > :first-child,
-  ytd-rich-item-renderer .yt-content-metadata-view-model__metadata-row > :first-child {
-    flex: 0 0 100% !important;
-  }
-}
-
-/* YouTube's current home cards use camelCase view-model classes. */
-@-moz-document domain("youtube.com") {
   ytd-rich-item-renderer .ytLockupViewModelHost,
   ytd-rich-item-renderer .ytLockupViewModelMetadata,
+  ytd-rich-item-renderer .ytLockupMetadataViewModelHost,
   ytd-rich-item-renderer .ytLockupMetadataViewModelTextContainer,
   ytd-rich-item-renderer .ytLockupMetadataViewModelMetadata,
   ytd-rich-item-renderer .ytLockupMetadataViewModelTitle,
@@ -768,18 +685,74 @@
     -webkit-line-clamp: unset !important;
   }
 
+  ytd-rich-item-renderer .ytLockupMetadataViewModelTextContainer {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+    padding-right: 0 !important;
+  }
+
+  /* Channel on line one; views, date and the action row on line two. */
   ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow {
     display: flex !important;
+    flex-direction: row !important;
     flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    left: 0 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
   }
 
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > :first-child {
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > :first-child,
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > .ytAttributedStringHost:first-child {
     flex: 0 0 100% !important;
+    width: 100% !important;
+    text-align: left !important;
   }
-}
 
-/* Home cards: square channel avatar over the preview's left corner. */
-@-moz-document domain("youtube.com") {
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > .ytAttributedStringHost {
+    display: block !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    text-align: left !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > .ytAttributedStringHost:not(:first-child):has(~ .ytAttributedStringHost)::after {
+    content: " · ";
+    color: #908caa;
+    white-space: pre;
+  }
+
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow svg,
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow yt-icon,
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow .ytIconWrapperHost,
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow .ytContentMetadataViewModelLeadingIcon,
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow .ytContentMetadataViewModelDelimiter {
+    display: none !important;
+  }
+
+  /* Keep the native menu button in the DOM for actions, but invisible. */
+  ytd-rich-item-renderer .ytLockupMetadataViewModelMenuButton {
+    position: absolute !important;
+    display: block !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+  }
+
+  /* Square avatar over the preview, square hover and preview surfaces. */
   ytd-rich-item-renderer,
   ytd-rich-item-renderer .ytLockupViewModelHost {
     position: relative !important;
@@ -813,7 +786,6 @@
     overflow: hidden !important;
   }
 
-  /* Square the hover/preview area. */
   ytd-rich-item-renderer yt-touch-feedback-shape,
   ytd-rich-item-renderer .ytSpecTouchFeedbackShapeHost,
   ytd-rich-item-renderer .ytSpecTouchFeedbackShapeHoverEffect,
@@ -826,543 +798,20 @@
   ytd-rich-item-renderer #thumbnail {
     border-radius: 0 !important;
   }
-}
 
-/* Home filter chips: pine base, smaller text, no gaps. */
-@-moz-document domain("youtube.com") {
-  ytd-feed-filter-chip-bar-renderer,
-  ytd-app .with-chipbar {
-    background: #191724 !important;
-    background-image: none !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer #chips,
-  ytd-feed-filter-chip-bar-renderer #chips > * {
-    gap: 0 !important;
-    margin: 0 !important;
-    padding-right: 0 !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer * {
-    padding-right: 0 !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected] {
-    background: #EA9A97 !important;
-    color: #191724 !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected #chip-shape-container,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected] #chip-shape-container {
-    background: #EA9A97 !important;
-    color: #191724 !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer #chip-shape-container,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeChip,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeHost {
-    background: #191724 !important;
-    color: #e0def4 !important;
-    border-radius: 0 !important;
-    margin: 0 !important;
-    font-size: 12px !important;
-    min-height: 28px !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer *,
-  ytd-feed-filter-chip-bar-renderer .ytChipShapeChip * {
-    font-size: 12px !important;
-  }
-}
-
-/* Two chip rows, no right arrow, and visible selection. */
-@-moz-document domain("youtube.com") {
-  ytd-feed-filter-chip-bar-renderer,
-  ytd-feed-filter-chip-bar-renderer #chips-wrapper,
-  ytd-feed-filter-chip-bar-renderer #chips {
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer #chips {
-    flex-wrap: wrap !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer #right-arrow,
-  ytd-feed-filter-chip-bar-renderer #right-arrow-button,
-  ytd-feed-filter-chip-bar-renderer [id*="right-arrow"],
-  ytd-feed-filter-chip-bar-renderer .right-arrow {
-    display: none !important;
-  }
-}
-
-/* Selected chip must win over the later generic chip background. */
-@-moz-document domain("youtube.com") {
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected],
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[aria-selected="true"],
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[aria-checked="true"],
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer:has([selected]),
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer:has([aria-selected="true"]) {
-    background: #EA9A97 !important;
-    color: #191724 !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected *,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected] *,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[aria-selected="true"] *,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[aria-checked="true"] * {
-    color: #191724 !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected #chip-shape-container,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected] #chip-shape-container,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[aria-selected="true"] #chip-shape-container,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[aria-checked="true"] #chip-shape-container {
-    background: #EA9A97 !important;
-    color: #191724 !important;
-  }
-}
-
-/* Caption area: remove small icons, one metadata item per line, use menu space. */
-@-moz-document domain("youtube.com") {
-  ytd-rich-item-renderer .ytLockupMetadataViewModelMenuButton {
-    display: none !important;
-  }
-
-  ytd-rich-item-renderer .ytLockupMetadataViewModelTextContainer {
-    width: 100% !important;
-    max-width: none !important;
-    flex: 1 1 100% !important;
-  }
-
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    left: 0 !important;
-  }
-
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > .ytAttributedStringHost {
-    display: block !important;
-    width: 100% !important;
-    flex: 0 0 auto !important;
-    text-align: left !important;
-  }
-
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow svg,
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow yt-icon,
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow .ytIconWrapperHost,
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow .ytContentMetadataViewModelLeadingIcon,
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow .ytContentMetadataViewModelDelimiter {
-    display: none !important;
-  }
-}
-
-/* Two chip rows with reserved header height; active chip uses its shape. */
-@-moz-document domain("youtube.com") {
-  ytd-feed-filter-chip-bar-renderer {
-    height: auto !important;
-    min-height: 64px !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer #chips-wrapper,
-  ytd-feed-filter-chip-bar-renderer #chips-content,
-  ytd-feed-filter-chip-bar-renderer #scroll-container,
-  ytd-feed-filter-chip-bar-renderer #chips {
-    height: auto !important;
-    min-height: 64px !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer #chips {
-    display: flex !important;
-    flex-wrap: wrap !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer #chips-content {
-    flex-wrap: wrap !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer #right-arrow,
-  ytd-feed-filter-chip-bar-renderer #right-arrow-button,
-  ytd-feed-filter-chip-bar-renderer [id*="right-arrow"] {
-    display: none !important;
-  }
-
-  ytd-rich-grid-renderer #header.ytd-rich-grid-renderer {
-    height: auto !important;
-    min-height: 64px !important;
-    max-height: none !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected] {
-    background: #EA9A97 !important;
-    color: #191724 !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected .ytChipShapeChip,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected] .ytChipShapeChip,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected .ytChipShapeActive,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected] .ytChipShapeActive {
-    background: #EA9A97 !important;
-    color: #191724 !important;
-  }
-}
-
-/* Long channel names wrap inside their own card. */
-@-moz-document domain("youtube.com") {
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow,
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > .ytAttributedStringHost,
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > .ytAttributedStringHost * {
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-    word-break: break-word !important;
-    max-width: 100% !important;
-    overflow: hidden !important;
-  }
-}
-
-/* Restore chip right padding, the menu dots, and condensed card layout. */
-@-moz-document domain("youtube.com") {
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeChip,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeText {
-    padding-right: 12px !important;
-  }
-
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: center !important;
-  }
-
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > .ytAttributedStringHost:first-child {
-    flex: 0 0 100% !important;
-    width: 100% !important;
-    text-align: left !important;
-  }
-
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > .ytAttributedStringHost:not(:first-child) {
-    flex: 0 0 auto !important;
-    width: auto !important;
-    text-align: center !important;
-  }
-
-  ytd-rich-item-renderer .ytLockupMetadataViewModelTextContainer,
-  ytd-rich-item-renderer .ytLockupMetadataViewModelMetadata,
-  ytd-rich-item-renderer .ytLockupMetadataViewModelTitle,
-  ytd-rich-item-renderer .ytLockupMetadataViewModelHeadingReset {
-    padding-right: 0 !important;
-  }
-
-  ytd-rich-item-renderer .ytLockupMetadataViewModelTextContainer {
-    width: auto !important;
-    max-width: none !important;
-    flex: 1 1 auto !important;
-  }
-
-  ytd-rich-item-renderer .ytLockupMetadataViewModelMenuButton {
-    display: flex !important;
-    align-items: flex-start !important;
-    justify-content: flex-end !important;
-    flex: 0 0 24px !important;
-    width: 24px !important;
-    min-width: 24px !important;
-    margin-left: auto !important;
-    padding: 0 !important;
-  }
-
-  ytd-rich-item-renderer .ytLockupMetadataViewModelMenuButton button {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 24px !important;
-    min-width: 24px !important;
-    height: 24px !important;
-    padding: 0 !important;
-    background: transparent !important;
-  }
-
-  ytd-rich-item-renderer .ytLockupMetadataViewModelMenuButton svg {
-    display: none !important;
-  }
-
-  ytd-rich-item-renderer .ytLockupMetadataViewModelMenuButton button::after {
-    content: "::::";
-    color: #e0def4 !important;
-    font-size: 12px !important;
-    line-height: 1 !important;
-    letter-spacing: -1px !important;
-  }
-
-  ytd-rich-grid-renderer #contents {
-    row-gap: 0 !important;
-  }
-
-  ytd-rich-grid-row {
-    margin-bottom: 12px !important;
-    padding-bottom: 0 !important;
-  }
-
-  ytd-rich-item-renderer {
-    margin-bottom: 0 !important;
-  }
-}
-
-/* Final caption/chip/menu refinements. */
-@-moz-document domain("youtube.com") {
-  /* Balanced chip padding. */
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeChip,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeText {
-    padding-right: 8px !important;
-  }
-
-  /* Channel left, then views + date together on the next line, left aligned. */
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow {
-    justify-content: flex-start !important;
-    align-items: center !important;
-  }
-
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > .ytAttributedStringHost:not(:first-child) {
-    text-align: left !important;
-  }
-
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > .ytAttributedStringHost:not(:first-child):has(~ .ytAttributedStringHost)::after {
-    content: " · ";
-    color: #908caa;
-    white-space: pre;
-  }
-
-  /* Put the three-dot text control over the preview, top-right. */
-  ytd-rich-item-renderer .ytLockupMetadataViewModelMenuButton {
-    position: absolute !important;
-    top: 8px !important;
-    right: 8px !important;
-    left: auto !important;
-    z-index: 5 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 24px !important;
-    min-width: 24px !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-
-  ytd-rich-item-renderer .ytLockupMetadataViewModelMenuButton button {
-    width: 24px !important;
-    min-width: 24px !important;
-    height: 24px !important;
-    padding: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-  }
-
-  ytd-rich-item-renderer .ytLockupMetadataViewModelTextContainer {
-    width: 100% !important;
-    max-width: 100% !important;
-    flex: 1 1 100% !important;
-    padding-right: 0 !important;
-  }
-
-  /* Restore a sane half-gap instead of touching the items themselves. */
-  ytd-rich-grid-row {
-    margin-bottom: 24px !important;
-  }
-
-  ytd-rich-item-renderer {
-    margin-bottom: 0 !important;
-  }
-}
-
-/* Chips: remove the hidden feedback element's right-side space and balance padding. */
-@-moz-document domain("youtube.com") {
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer yt-touch-feedback-shape,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytSpecTouchFeedbackShapeHost,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytSpecTouchFeedbackShapeTouchResponse {
-    display: none !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeChip {
-    padding-left: 10px !important;
-    padding-right: 10px !important;
-  }
-
-  /* Menu now belongs on the views/date line, right aligned. */
-  ytd-rich-item-renderer .ytLockupMetadataViewModelMenuButton {
-    position: static !important;
-    top: auto !important;
-    right: auto !important;
-    left: auto !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex: 0 0 24px !important;
-    width: 24px !important;
-    min-width: 24px !important;
-    margin-left: auto !important;
-    padding: 0 !important;
-  }
-
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow {
-    justify-content: flex-start !important;
-  }
-
-  /* Add ~20px to the existing row gap. */
-  ytd-rich-grid-row {
-    margin-bottom: 44px !important;
-  }
-}
-
-/* Final spacing, chip geometry, hover colour and bottom icon panel. */
-@-moz-document domain("youtube.com") {
-  ytd-rich-grid-row {
-    margin-bottom: 64px !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeChip > *:not(.ytChipShapeText) {
-    display: none !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer #chip-shape-container,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer chip-shape,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer button,
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeChip {
-    width: fit-content !important;
-    max-width: max-content !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeChip {
-    padding-left: 10px !important;
-    padding-right: 10px !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeText {
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer:not(.iron-selected):not([selected]):hover .ytChipShapeChip {
-    background: #9ccfd8 !important;
-    color: #191724 !important;
-  }
-
-  ytd-rich-item-renderer .ytLockupMetadataViewModelMenuButton {
-    display: none !important;
-  }
-
-  ytd-rich-item-renderer .ytLockupMetadataViewModelTextContainer {
-    width: 100% !important;
-    max-width: 100% !important;
-    flex: 1 1 100% !important;
-    padding-right: 0 !important;
-  }
-
-  #beautify-nav-panel {
-    position: fixed;
-    left: 50%;
-    bottom: 12px;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    padding: 4px;
-    background: #191724;
-    border: 1px solid rgba(224, 222, 244, .12);
-    border-radius: 0;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
-    z-index: 2147483647;
-    font-family: "Roboto", "Arial", sans-serif;
-  }
-
-  #beautify-nav-panel a {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    color: #9ccfd8 !important;
-    text-decoration: none !important;
-  }
-
-  #beautify-nav-panel a:hover {
-    background: #26233a;
-    color: #EA9A97 !important;
-  }
-
-  #beautify-nav-panel svg {
-    width: 20px;
-    height: 20px;
-    fill: currentColor;
-  }
-
-  #beautify-nav-panel a::after {
-    content: attr(data-label);
-    position: absolute;
-    bottom: calc(100% + 6px);
-    left: 50%;
-    transform: translateX(-50%) translateY(4px);
-    padding: 4px 8px;
-    background: #26233a;
-    color: #e0def4;
-    border: 1px solid rgba(224, 222, 244, .12);
-    font-size: 11px;
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .12s, transform .12s;
-    z-index: 2;
-  }
-
-  #beautify-nav-panel a:hover::after,
-  #beautify-nav-panel a:focus::after {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-}
-
-/* Remove the bottom panel; put per-card menu actions under the date line. */
-@-moz-document domain("youtube.com") {
-  #beautify-nav-panel {
-    display: none !important;
-  }
-
-  /* Keep the native menu button in the DOM for programmatic actions, but invisible. */
-  ytd-rich-item-renderer .ytLockupMetadataViewModelMenuButton {
-    position: absolute !important;
-    display: block !important;
-    width: 1px !important;
-    height: 1px !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-    overflow: hidden !important;
-  }
-
+  /* Per-card menu actions on the views/date line, right aligned. */
   ytd-rich-item-renderer .beautify-card-actions {
-    flex: 0 0 100% !important;
     display: flex !important;
+    flex: 0 0 auto !important;
     align-items: center !important;
-    justify-content: flex-start !important;
+    justify-content: flex-end !important;
     gap: 2px !important;
-    width: 100% !important;
-    margin: 4px 0 0 !important;
+    width: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 0 0 auto !important;
     padding: 0 !important;
+    overflow: visible !important;
   }
 
   ytd-rich-item-renderer .beautify-card-actions button {
@@ -1386,6 +835,7 @@
   }
 
   ytd-rich-item-renderer .beautify-card-actions svg {
+    display: block !important;
     width: 16px !important;
     height: 16px !important;
     fill: currentColor !important;
@@ -1416,93 +866,205 @@
   }
 }
 
-/* Let the metadata row grow to contain the per-card action icons. */
+/* ── Home chips ───────────────────────────────────────────────────── */
 @-moz-document domain("youtube.com") {
-  ytd-rich-item-renderer,
-  ytd-rich-item-renderer #content,
-  ytd-rich-item-renderer .ytLockupViewModelHost,
-  ytd-rich-item-renderer .ytLockupMetadataViewModelHost,
-  ytd-rich-item-renderer .ytLockupMetadataViewModelTextContainer,
-  ytd-rich-item-renderer .ytLockupMetadataViewModelMetadata,
-  ytd-rich-item-renderer .ytContentMetadataViewModelHost,
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow {
+  ytd-feed-filter-chip-bar-renderer,
+  ytd-app .with-chipbar {
+    background: #191724 !important;
+    background-image: none !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
     height: auto !important;
+    min-height: 72px !important;
     max-height: none !important;
     overflow: visible !important;
   }
 
-  ytd-rich-item-renderer .beautify-card-actions {
+  ytd-feed-filter-chip-bar-renderer #chips-wrapper,
+  ytd-feed-filter-chip-bar-renderer #chips-content,
+  ytd-feed-filter-chip-bar-renderer #scroll-container,
+  ytd-feed-filter-chip-bar-renderer #chips {
     height: auto !important;
+    min-height: 32px !important;
     max-height: none !important;
     overflow: visible !important;
   }
-}
 
-/* Show action icons on the views/date line, right aligned. */
-@-moz-document domain("youtube.com") {
-  ytd-rich-item-renderer .beautify-card-actions {
-    flex: 0 0 auto !important;
-    width: auto !important;
-    margin: 0 0 0 auto !important;
-    padding: 0 !important;
-    justify-content: flex-end !important;
-  }
-
-  ytd-rich-item-renderer .beautify-card-actions svg {
-    display: block !important;
-    width: 16px !important;
-    height: 16px !important;
-    fill: currentColor !important;
-  }
-}
-
-/* Home chip bar: force the tail onto its own row, with a small row gap. */
-@-moz-document domain("youtube.com") {
+  /* One scrolling filter row; the three trailing filters are mirrored below. */
   ytd-feed-filter-chip-bar-renderer #chips,
   ytd-feed-filter-chip-bar-renderer #chips-content,
-  ytd-feed-filter-chip-bar-renderer #scroll-container {
-    row-gap: 4px !important;
-    column-gap: 0 !important;
+  ytd-feed-filter-chip-bar-renderer #scroll-container,
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-scroller {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
   }
 
-  ytd-feed-filter-chip-bar-renderer .beautify-chip-break {
-    flex: 0 0 100% !important;
-    width: 100% !important;
-    height: 0 !important;
-    min-height: 0 !important;
+  ytd-feed-filter-chip-bar-renderer #chips::-webkit-scrollbar,
+  ytd-feed-filter-chip-bar-renderer #chips-content::-webkit-scrollbar,
+  ytd-feed-filter-chip-bar-renderer #scroll-container::-webkit-scrollbar,
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-scroller::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer #chips > yt-chip-cloud-chip-renderer {
+    flex: 0 0 auto !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer #chips,
+  ytd-feed-filter-chip-bar-renderer #chips > * {
+    gap: 0 !important;
     margin: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer {
+    background: #191724 !important;
+    color: #e0def4 !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    font-size: 12px !important;
+    min-height: 28px !important;
+    width: fit-content !important;
+    max-width: max-content !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer * {
+    padding-right: 0 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer #chip-shape-container,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer chip-shape,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer button,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeHost,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeChip {
+    background: #191724 !important;
+    color: #e0def4 !important;
+    border-radius: 0 !important;
+    width: fit-content !important;
+    max-width: max-content !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeChip {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeText {
     padding: 0 !important;
-    pointer-events: none !important;
-  }
-}
-
-/* Home chip bar: right-aligned tail chips plus navigation chips. */
-@-moz-document domain("youtube.com") {
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.beautify-chip-right-start,
-  ytd-feed-filter-chip-bar-renderer #chips > yt-chip-cloud-chip-renderer.beautify-chip-right-start,
-  ytd-feed-filter-chip-bar-renderer #chips-content > yt-chip-cloud-chip-renderer.beautify-chip-right-start {
-    margin-left: auto !important;
+    margin: 0 !important;
+    font-size: 12px !important;
   }
 
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytChipShapeChip > *:not(.ytChipShapeText) {
+    display: none !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer yt-touch-feedback-shape,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytSpecTouchFeedbackShapeHost,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer .ytSpecTouchFeedbackShapeTouchResponse {
+    display: none !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer:not(.iron-selected):not([selected]):not([aria-selected="true"]):hover .ytChipShapeChip {
+    background: #9ccfd8 !important;
+    color: #191724 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected],
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[aria-selected="true"],
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[aria-checked="true"],
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer:has([selected]),
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer:has([aria-selected="true"]) {
+    background: #EA9A97 !important;
+    color: #191724 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected *,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected] *,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[aria-selected="true"] *,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[aria-checked="true"] * {
+    color: #191724 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected #chip-shape-container,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected] #chip-shape-container,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[aria-selected="true"] #chip-shape-container,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[aria-checked="true"] #chip-shape-container,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected .ytChipShapeChip,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected] .ytChipShapeChip,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.iron-selected .ytChipShapeActive,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer[selected] .ytChipShapeActive {
+    background: #EA9A97 !important;
+    color: #191724 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer #right-arrow,
+  ytd-feed-filter-chip-bar-renderer #right-arrow-button,
+  ytd-feed-filter-chip-bar-renderer [id*="right-arrow"],
+  ytd-feed-filter-chip-bar-renderer .right-arrow {
+    display: none !important;
+  }
+
+  ytd-rich-grid-renderer #header.ytd-rich-grid-renderer {
+    height: auto !important;
+    min-height: 72px !important;
+    max-height: none !important;
+  }
+
+  /* The three trailing native filters are replaced by click-forwarding clones. */
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.beautify-chip-native-hidden {
+    display: none !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-tail {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    gap: 0 !important;
+    width: 100% !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    margin: 8px 0 0 !important;
+    padding: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-tail::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-clones,
   ytd-feed-filter-chip-bar-renderer .beautify-chip-nav {
     display: flex !important;
     flex: 0 0 auto !important;
-    flex-wrap: wrap !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
     gap: 0 !important;
-    width: auto !important;
-    height: auto !important;
+    height: 32px !important;
     margin: 0 !important;
     padding: 0 !important;
   }
 
-  ytd-feed-filter-chip-bar-renderer #chips > .beautify-chip-nav.beautify-chip-nav-wrap,
-  ytd-feed-filter-chip-bar-renderer #chips-content > .beautify-chip-nav.beautify-chip-nav-wrap,
-  ytd-feed-filter-chip-bar-renderer .beautify-chip-nav.beautify-chip-nav-wrap {
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-clones {
     margin-left: auto !important;
   }
 
-  ytd-feed-filter-chip-bar-renderer .beautify-chip-nav .beautify-chip-link {
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-tail .beautify-chip-link {
     display: inline-flex !important;
     flex: 0 0 auto !important;
     align-items: center !important;
@@ -1522,27 +1084,17 @@
     line-height: 32px !important;
     text-decoration: none !important;
     white-space: nowrap !important;
+    cursor: pointer !important;
   }
 
-  ytd-feed-filter-chip-bar-renderer .beautify-chip-nav .beautify-chip-link:hover,
-  ytd-feed-filter-chip-bar-renderer .beautify-chip-nav .beautify-chip-link:focus-visible {
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-tail .beautify-chip-link:hover,
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-tail .beautify-chip-link:focus-visible {
     background: #9ccfd8 !important;
     color: #191724 !important;
   }
 
-  ytd-feed-filter-chip-bar-renderer .beautify-chip-nav .beautify-chip-link.is-active {
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-tail .beautify-chip-link.is-active {
     background: #EA9A97 !important;
     color: #191724 !important;
-  }
-}
-
-/* Keep video rows separated so card hover backgrounds never touch neighbours. */
-@-moz-document domain("youtube.com") {
-  ytd-rich-grid-renderer #contents {
-    row-gap: 64px !important;
-  }
-
-  ytd-rich-grid-row {
-    margin-bottom: 0 !important;
   }
 }

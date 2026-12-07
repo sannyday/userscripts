@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.10
+// @version      2.0.12
 // @description  YouTube logo menu, navigation chips, topbar cleanup, description expansion and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -21,40 +21,23 @@
     { label: 'History', href: '/feed/history' },
   ];
 
-  const NAV_CHIPS = [
-    {
-      label: 'Subscriptions',
-      href: '/feed/subscriptions',
-      active: () => location.pathname === '/feed/subscriptions',
-    },
-    {
-      label: 'Playlists',
-      href: '/feed/playlists',
-      active: () => location.pathname.startsWith('/feed/playlists'),
-    },
-    {
-      label: 'Watch Later',
-      href: '/playlist?list=WL',
-      active: () =>
-        location.pathname === '/playlist' &&
-        new URLSearchParams(location.search).get('list') === 'WL',
-    },
-    {
-      label: 'History',
-      href: '/feed/history',
-      active: () => location.pathname === '/feed/history',
-    },
-  ];
+  const NAV_ACTIVE = {
+    '/feed/subscriptions': () => location.pathname === '/feed/subscriptions',
+    '/feed/playlists': () => location.pathname.startsWith('/feed/playlists'),
+    '/playlist?list=WL': () =>
+      location.pathname === '/playlist' &&
+      new URLSearchParams(location.search).get('list') === 'WL',
+    '/feed/history': () => location.pathname === '/feed/history',
+  };
+
+  const NAV_CHIPS = MENU_LINKS.filter(item => item.href !== '/').map(item => ({
+    ...item,
+    active: NAV_ACTIVE[item.href],
+  }));
 
   let logoMenu = null;
 
   const text = el => (el?.innerText || '').replace(/\s+/g, ' ').trim();
-
-  function removeLegacyChips() {
-    for (const el of document.querySelectorAll('.beautify-chip, [data-beautify-chip]')) {
-      el.remove();
-    }
-  }
 
   function moveLogo() {
     const masthead = document.querySelector('ytd-masthead');
@@ -152,16 +135,6 @@
     );
   }
 
-  function moveMenuIntoMetadataRow() {
-    for (const card of document.querySelectorAll('ytd-rich-item-renderer')) {
-      const menu = card.querySelector('.ytLockupMetadataViewModelMenuButton');
-      const row = card.querySelector('.ytContentMetadataViewModelMetadataRow');
-      if (menu && row && menu.parentElement !== row) {
-        row.appendChild(menu);
-      }
-    }
-  }
-
   function removeAutoDubbed() {
     for (const row of document.querySelectorAll(
       'ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow'
@@ -211,13 +184,11 @@
   }
 
   const ACTION_LABELS = {
-    queue: ['add to queue', 'добавить в очередь'],
     later: ['save to watch later', 'сохранить в посмотреть позже', 'посмотреть позже'],
     playlist: ['save to playlist', 'сохранить в плейлист'],
     share: ['share', 'поделиться'],
     notinterested: ['not interested', 'не интересует'],
     dontrecommend: ["don't recommend channel", 'не рекомендовать канал'],
-    report: ['report', 'пожаловаться'],
   };
 
   const isVisible = el => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
@@ -268,24 +239,100 @@
     }
   }
 
+  const TAIL_HIDDEN = 'beautify-chip-native-hidden';
+
+  function chipLabel(chip) {
+    const label = chip.querySelector('.ytChipShapeText');
+    return (label?.textContent || chip.textContent || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function clickChip(chip) {
+    const target = chip.querySelector('button, .ytChipShapeChip, [role="button"]');
+    (target || chip).click();
+  }
+
+  function chipSelected(chip) {
+    return (
+      chip.matches(
+        '.iron-selected, [selected], [aria-selected="true"], [aria-checked="true"]'
+      ) ||
+      !!chip.querySelector(
+        '[selected], .ytChipShapeActive, [aria-selected="true"], [aria-checked="true"]'
+      )
+    );
+  }
+
   function addNavChips() {
     const bars = [...document.querySelectorAll('ytd-feed-filter-chip-bar-renderer')];
     const bar = bars.find(el => el.getClientRects().length) || bars[0];
     if (!bar) return;
 
-    const chips = [...bar.querySelectorAll('yt-chip-cloud-chip-renderer')];
-    if (!chips.length) return;
+    const allChips = [...bar.querySelectorAll('yt-chip-cloud-chip-renderer')];
+    if (!allChips.length) return;
 
-    const container = chips[0].parentElement;
+    const container = allChips[0].parentElement;
     if (!container) return;
+    const chips = allChips.filter(chip => chip.parentElement === container);
+    container.classList.add('beautify-chip-scroller');
 
-    let nav = [...container.children].find(el =>
-      el.classList.contains('beautify-chip-nav')
+    const tailChips = chips.slice(-3);
+    for (const chip of chips) {
+      chip.classList.toggle(TAIL_HIDDEN, tailChips.includes(chip));
+    }
+
+    let tail = [...bar.children].find(el =>
+      el.classList.contains('beautify-chip-tail')
     );
+    if (!tail) {
+      tail = document.createElement('div');
+      tail.className = 'beautify-chip-tail';
+      tail.setAttribute('aria-label', 'YouTube sections');
+    }
+    if (tail.parentElement !== bar) bar.appendChild(tail);
+
+    let clones = tail.querySelector('.beautify-chip-clones');
+    if (!clones) {
+      clones = document.createElement('div');
+      clones.className = 'beautify-chip-clones';
+      tail.appendChild(clones);
+    }
+
+    const signature = tailChips.map(chipLabel).join('|');
+    if (clones.dataset.signature !== signature) {
+      clones.dataset.signature = signature;
+      clones.textContent = '';
+      for (let index = 0; index < tailChips.length; index += 1) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'beautify-chip-link beautify-chip-clone';
+        button.dataset.index = String(index);
+        button.textContent = chipLabel(tailChips[index]);
+        button.addEventListener('click', event => {
+          event.preventDefault();
+          event.stopPropagation();
+          const current = [
+            ...container.querySelectorAll('yt-chip-cloud-chip-renderer'),
+          ].slice(-3)[Number(button.dataset.index)];
+          if (current) clickChip(current);
+        });
+        clones.appendChild(button);
+      }
+    }
+
+    [...clones.children].forEach((button, index) => {
+      const chip = tailChips[index];
+      if (!chip) return;
+      const selected = chipSelected(chip);
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+
+    let nav = tail.querySelector('.beautify-chip-nav');
     if (!nav) {
       nav = document.createElement('div');
       nav.className = 'beautify-chip-nav';
-      nav.setAttribute('aria-label', 'YouTube sections');
       for (const item of NAV_CHIPS) {
         const link = document.createElement('a');
         link.className = 'beautify-chip-link';
@@ -294,32 +341,9 @@
         nav.appendChild(link);
       }
     }
-    if (nav.parentElement !== container) container.appendChild(nav);
-
-    for (const chip of chips) chip.classList.remove('beautify-chip-right-start');
-
-    let breakEl = [...container.children].find(el =>
-      el.classList.contains('beautify-chip-break')
-    );
-    const tailStart = chips.at(-3);
-    if (tailStart) {
-      tailStart.classList.add('beautify-chip-right-start');
-      if (!breakEl) {
-        breakEl = document.createElement('div');
-        breakEl.className = 'beautify-chip-break';
-        breakEl.setAttribute('aria-hidden', 'true');
-      }
-      if (breakEl.nextElementSibling !== tailStart) {
-        tailStart.before(breakEl);
-      }
-    } else {
-      breakEl?.remove();
+    if (nav.parentElement !== tail || clones.nextElementSibling !== nav) {
+      tail.appendChild(nav);
     }
-
-    const lastChip = chips[chips.length - 1];
-    const wrapped =
-      nav.getBoundingClientRect().top > lastChip.getBoundingClientRect().top + 1;
-    nav.classList.toggle('beautify-chip-nav-wrap', wrapped);
 
     const links = [...nav.children];
     for (let index = 0; index < NAV_CHIPS.length; index += 1) {
@@ -330,12 +354,25 @@
       if (active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
+
+    if (container.dataset.beautifyWheel !== '1') {
+      container.dataset.beautifyWheel = '1';
+      container.addEventListener(
+        'wheel',
+        event => {
+          if (event.deltaY === 0) return;
+          if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+          if (container.scrollWidth <= container.clientWidth) return;
+          container.scrollLeft += event.deltaY;
+          event.preventDefault();
+        },
+        { passive: false }
+      );
+    }
   }
 
   function run() {
-    removeLegacyChips();
     addNavChips();
-    document.getElementById('beautify-nav-panel')?.remove();
     addCardActions();
     removeAutoDubbed();
     moveLogo();
