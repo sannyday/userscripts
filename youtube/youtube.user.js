@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.20
+// @version      2.0.21
 // @description  YouTube logo menu, navigation chips, watch header, comment cleanup and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -511,10 +511,8 @@
     .beautify-native-sort {
       position: absolute !important;
       top: 0 !important;
-      left: -9999px !important;
-      width: auto !important;
-      height: auto !important;
-      opacity: 1 !important;
+      right: 0 !important;
+      opacity: 0 !important;
       pointer-events: none !important;
     }
 
@@ -711,8 +709,10 @@
 
   function findSortRoot(header) {
     const direct =
-      header?.querySelector('#sort-menu, yt-sort-menu') ||
-      header?.querySelector('yt-dropdown-menu');
+      header?.querySelector(
+        '[aria-label="Sort comments"], [aria-label="Сортировать комментарии"]'
+      ) ||
+      header?.querySelector('#sort-menu, yt-sort-menu, .yt-dropdown-menu, yt-dropdown-menu');
     if (direct) return direct;
     const buttons = [...(header?.querySelectorAll('button, [role="button"]') || [])];
     const button = buttons.find(el =>
@@ -824,6 +824,21 @@
         return value && labels.some(label => value.includes(label));
       });
       if (item) return item;
+
+      const leaves = [
+        ...root.querySelectorAll(
+          'div, span, yt-formatted-string, a, button'
+        ),
+      ].filter(el => el.children.length === 0);
+      const matches = leaves.filter(el => {
+        const value = (el.textContent || '')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toLowerCase();
+        return value && labels.some(label => value === label || value.includes(label));
+      });
+      const leaf = matches.find(el => isVisible(el)) || matches[0];
+      if (leaf) return leaf;
     }
     return null;
   }
@@ -834,7 +849,7 @@
     if (group) setSortActive(group);
 
     const direct = sortItem(mode);
-    if (direct) {
+    if (direct && isVisible(direct)) {
       pointerClick(direct);
       return;
     }

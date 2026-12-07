@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.24
+@version        2.0.25
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -78,6 +78,8 @@
   ytd-watch-metadata #subscribe-button yt-button-shape button,
   ytd-watch-metadata ytd-subscribe-button-renderer button,
   ytd-watch-metadata ytd-subscribe-button-renderer yt-button-shape button,
+  ytd-watch-metadata #subscribe-button tp-yt-paper-button,
+  ytd-watch-metadata ytd-subscribe-button-renderer tp-yt-paper-button,
   ytd-watch-metadata #subscribe-button .yt-spec-button-shape-next {
     background: #EA9A97 !important;
     border-color: #EA9A97 !important;
@@ -130,8 +132,10 @@
 
   ytd-watch-metadata #share-button button,
   ytd-watch-metadata #share-button yt-button-shape button,
+  ytd-watch-metadata #share-button tp-yt-paper-button,
   ytd-watch-metadata #save-button button,
   ytd-watch-metadata #save-button yt-button-shape button,
+  ytd-watch-metadata #save-button tp-yt-paper-button,
   ytd-watch-metadata #share-button .yt-spec-button-shape-next,
   ytd-watch-metadata #save-button .yt-spec-button-shape-next {
     background: #EA9A97 !important;
