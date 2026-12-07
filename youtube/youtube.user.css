@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.19
+@version        2.0.20
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -644,7 +644,7 @@
 @-moz-document domain("youtube.com") {
   ytd-rich-grid-renderer #contents {
     grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-    row-gap: 48px !important;
+    row-gap: 42px !important;
   }
 
   ytd-rich-grid-row {
@@ -880,9 +880,7 @@
   }
 
   ytd-feed-filter-chip-bar-renderer {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
+    display: block !important;
     height: auto !important;
     min-height: 72px !important;
     max-height: none !important;
@@ -894,38 +892,19 @@
   ytd-feed-filter-chip-bar-renderer #scroll-container,
   ytd-feed-filter-chip-bar-renderer #chips {
     height: auto !important;
-    min-height: 32px !important;
+    min-height: 0 !important;
     max-height: none !important;
     overflow: visible !important;
   }
 
-  /* One scrolling filter row; the three trailing filters are mirrored below. */
+  /* Native filters wrap left; the fixed tail keeps to the right of row two. */
   ytd-feed-filter-chip-bar-renderer #chips,
-  ytd-feed-filter-chip-bar-renderer #chips-content,
-  ytd-feed-filter-chip-bar-renderer #scroll-container,
-  ytd-feed-filter-chip-bar-renderer .beautify-chip-scroller {
+  ytd-feed-filter-chip-bar-renderer #chips-content {
     display: flex !important;
-    flex-wrap: nowrap !important;
+    flex-wrap: wrap !important;
     align-items: center !important;
-    height: 32px !important;
-    min-height: 32px !important;
-    max-height: 32px !important;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    scrollbar-width: none !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer #chips::-webkit-scrollbar,
-  ytd-feed-filter-chip-bar-renderer #chips-content::-webkit-scrollbar,
-  ytd-feed-filter-chip-bar-renderer #scroll-container::-webkit-scrollbar,
-  ytd-feed-filter-chip-bar-renderer .beautify-chip-scroller::-webkit-scrollbar {
-    display: none !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer #chips > yt-chip-cloud-chip-renderer,
-  ytd-feed-filter-chip-bar-renderer #chips-content > yt-chip-cloud-chip-renderer,
-  ytd-feed-filter-chip-bar-renderer .beautify-chip-scroller > yt-chip-cloud-chip-renderer {
-    flex: 0 0 auto !important;
+    row-gap: 4px !important;
+    column-gap: 0 !important;
   }
 
   ytd-feed-filter-chip-bar-renderer #chips,
@@ -933,6 +912,11 @@
     gap: 0 !important;
     margin: 0 !important;
     padding-right: 0 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer #chips > yt-chip-cloud-chip-renderer,
+  ytd-feed-filter-chip-bar-renderer #chips-content > yt-chip-cloud-chip-renderer {
+    flex: 0 0 auto !important;
   }
 
   ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer {
@@ -1030,32 +1014,24 @@
     max-height: none !important;
   }
 
-  /* The three trailing native filters are replaced by click-forwarding clones. */
-  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.beautify-chip-native-hidden {
-    display: none !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer .beautify-chip-tail {
-    display: flex !important;
-    flex: 0 0 auto !important;
-    align-items: center !important;
-    gap: 0 !important;
+  /* A zero-height full-width break pins the fixed tail to the second row
+     when all native filters already fit on the first row. */
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-break {
+    flex: 0 0 100% !important;
     width: 100% !important;
-    height: 32px !important;
-    min-height: 32px !important;
-    max-height: 32px !important;
-    margin: 8px 0 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
     padding: 0 !important;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    scrollbar-width: none !important;
+    pointer-events: none !important;
   }
 
-  ytd-feed-filter-chip-bar-renderer .beautify-chip-tail::-webkit-scrollbar {
-    display: none !important;
+  ytd-feed-filter-chip-bar-renderer #chips > yt-chip-cloud-chip-renderer.beautify-chip-right-start,
+  ytd-feed-filter-chip-bar-renderer #chips-content > yt-chip-cloud-chip-renderer.beautify-chip-right-start,
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.beautify-chip-right-start {
+    margin-left: auto !important;
   }
 
-  ytd-feed-filter-chip-bar-renderer .beautify-chip-clones,
   ytd-feed-filter-chip-bar-renderer .beautify-chip-nav {
     display: flex !important;
     flex: 0 0 auto !important;
@@ -1067,11 +1043,7 @@
     padding: 0 !important;
   }
 
-  ytd-feed-filter-chip-bar-renderer .beautify-chip-clones {
-    margin-left: auto !important;
-  }
-
-  ytd-feed-filter-chip-bar-renderer .beautify-chip-tail .beautify-chip-link {
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-nav .beautify-chip-link {
     display: inline-flex !important;
     flex: 0 0 auto !important;
     align-items: center !important;
@@ -1094,13 +1066,13 @@
     cursor: pointer !important;
   }
 
-  ytd-feed-filter-chip-bar-renderer .beautify-chip-tail .beautify-chip-link:hover,
-  ytd-feed-filter-chip-bar-renderer .beautify-chip-tail .beautify-chip-link:focus-visible {
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-nav .beautify-chip-link:hover,
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-nav .beautify-chip-link:focus-visible {
     background: #9ccfd8 !important;
     color: #191724 !important;
   }
 
-  ytd-feed-filter-chip-bar-renderer .beautify-chip-tail .beautify-chip-link.is-active {
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-nav .beautify-chip-link.is-active {
     background: #EA9A97 !important;
     color: #191724 !important;
   }

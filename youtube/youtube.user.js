@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.14
-// @description  YouTube logo menu, navigation chips, topbar cleanup, description expansion and comments on the right
+// @version      2.0.16
+// @description  YouTube logo menu, navigation chips, watch header, comment cleanup and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
 // @grant        none
@@ -109,6 +109,8 @@
     menu.style.right = `${Math.max(8, Math.round(innerWidth - rect.right))}px`;
     logo.setAttribute('aria-expanded', 'true');
   }
+
+  window.__beautifyToggleLogoMenu = toggleLogoMenu;
 
   function bindLogoMenu() {
     const logo = document.querySelector(
@@ -239,31 +241,6 @@
     }
   }
 
-  const TAIL_HIDDEN = 'beautify-chip-native-hidden';
-
-  function chipLabel(chip) {
-    const label = chip.querySelector('.ytChipShapeText');
-    return (label?.textContent || chip.textContent || '')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
-
-  function clickChip(chip) {
-    const target = chip.querySelector('button, .ytChipShapeChip, [role="button"]');
-    (target || chip).click();
-  }
-
-  function chipSelected(chip) {
-    return (
-      chip.matches(
-        '.iron-selected, [selected], [aria-selected="true"], [aria-checked="true"]'
-      ) ||
-      !!chip.querySelector(
-        '[selected], .ytChipShapeActive, [aria-selected="true"], [aria-checked="true"]'
-      )
-    );
-  }
-
   function addNavChips() {
     const bars = [...document.querySelectorAll('ytd-feed-filter-chip-bar-renderer')];
     const bar = bars.find(el => el.getClientRects().length) || bars[0];
@@ -275,68 +252,14 @@
     const container = allChips[0].parentElement;
     if (!container) return;
     const chips = allChips.filter(chip => chip.parentElement === container);
-    container.classList.add('beautify-chip-scroller');
 
-    const tailChips = chips.slice(-3);
-    for (const chip of chips) {
-      chip.classList.toggle(TAIL_HIDDEN, tailChips.includes(chip));
-    }
-
-    let tail = [...bar.children].find(el =>
-      el.classList.contains('beautify-chip-tail')
+    let nav = [...container.children].find(el =>
+      el.classList.contains('beautify-chip-nav')
     );
-    if (!tail) {
-      tail = document.createElement('div');
-      tail.className = 'beautify-chip-tail';
-      tail.setAttribute('aria-label', 'YouTube sections');
-    }
-    if (tail.parentElement !== bar) bar.appendChild(tail);
-
-    let clones = tail.querySelector('.beautify-chip-clones');
-    if (!clones) {
-      clones = document.createElement('div');
-      clones.className = 'beautify-chip-clones';
-      tail.appendChild(clones);
-    }
-
-    const signature = tailChips.map(chipLabel).join('|');
-    if (clones.dataset.signature !== signature) {
-      clones.dataset.signature = signature;
-      clones.textContent = '';
-      for (let index = 0; index < tailChips.length; index += 1) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'beautify-chip-link beautify-chip-clone';
-        button.dataset.index = String(index);
-        button.textContent = chipLabel(tailChips[index]);
-        button.addEventListener('click', event => {
-          event.preventDefault();
-          event.stopPropagation();
-          const currentChips = [
-            ...bar.querySelectorAll('yt-chip-cloud-chip-renderer'),
-          ];
-          const currentParent = currentChips[0]?.parentElement;
-          const current = currentChips
-            .filter(chip => chip.parentElement === currentParent)
-            .slice(-3)[Number(button.dataset.index)];
-          if (current) clickChip(current);
-        });
-        clones.appendChild(button);
-      }
-    }
-
-    [...clones.children].forEach((button, index) => {
-      const chip = tailChips[index];
-      if (!chip) return;
-      const selected = chipSelected(chip);
-      button.classList.toggle('is-active', selected);
-      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
-    });
-
-    let nav = tail.querySelector('.beautify-chip-nav');
     if (!nav) {
       nav = document.createElement('div');
       nav.className = 'beautify-chip-nav';
+      nav.setAttribute('aria-label', 'YouTube sections');
       for (const item of NAV_CHIPS) {
         const link = document.createElement('a');
         link.className = 'beautify-chip-link';
@@ -345,8 +268,35 @@
         nav.appendChild(link);
       }
     }
-    if (nav.parentElement !== tail || clones.nextElementSibling !== nav) {
-      tail.appendChild(nav);
+    if (nav.parentElement !== container) container.appendChild(nav);
+
+    for (const chip of chips) chip.classList.remove('beautify-chip-right-start');
+    const tailStart = chips.at(-3);
+    tailStart?.classList.add('beautify-chip-right-start');
+
+    let breakEl = [...container.children].find(el =>
+      el.classList.contains('beautify-chip-break')
+    );
+    const mainChips = chips.slice(0, -3);
+    let wrapped = false;
+    if (mainChips.length) {
+      const firstTop = mainChips[0].getBoundingClientRect().top;
+      wrapped = mainChips.some(
+        chip => chip.getBoundingClientRect().top > firstTop + 1
+      );
+    }
+
+    if (tailStart && !wrapped) {
+      if (!breakEl) {
+        breakEl = document.createElement('div');
+        breakEl.className = 'beautify-chip-break';
+        breakEl.setAttribute('aria-hidden', 'true');
+      }
+      if (breakEl.nextElementSibling !== tailStart) {
+        tailStart.before(breakEl);
+      }
+    } else {
+      breakEl?.remove();
     }
 
     const links = [...nav.children];
@@ -357,27 +307,6 @@
       link.classList.toggle('is-active', active);
       if (active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
-    }
-
-    if (container.dataset.beautifyWheel !== '1') {
-      container.dataset.beautifyWheel = '1';
-      container.addEventListener(
-        'wheel',
-        event => {
-          if (event.deltaY === 0) return;
-          if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-          const max = container.scrollWidth - container.clientWidth;
-          if (max <= 0) return;
-          const next = Math.max(
-            0,
-            Math.min(max, container.scrollLeft + event.deltaY)
-          );
-          if (next === container.scrollLeft) return;
-          container.scrollLeft = next;
-          event.preventDefault();
-        },
-        { passive: false }
-      );
     }
   }
 
@@ -398,6 +327,7 @@
       const logo = document.querySelector(
         'ytd-masthead ytd-topbar-logo-renderer'
       );
+      if (event.target.closest?.('#beautify-watch-logo')) return;
       if (!logoMenu.contains(event.target) && !logo?.contains(event.target)) {
         logoMenu.hidden = true;
         logo?.setAttribute('aria-expanded', 'false');
@@ -470,17 +400,353 @@
 
     ytd-watch-flexy #secondary #related,
     ytd-watch-flexy #secondary ytd-watch-next-secondary-results-renderer,
-    ytd-watch-flexy #secondary-inner > :not(ytd-comments):not(#comments) {
+    ytd-watch-flexy #secondary-inner > :not(ytd-comments):not(#comments):not(#beautify-watch-header) {
       display: none !important;
     }
 
     ytd-watch-flexy #secondary {
       overflow: visible !important;
     }
+
+    #beautify-watch-header {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 12px !important;
+      margin: 0 0 12px !important;
+      padding: 0 0 12px !important;
+      border-bottom: 1px solid #26233a !important;
+    }
+
+    #beautify-watch-logo {
+      display: flex !important;
+      align-items: center !important;
+      min-height: 32px !important;
+      cursor: pointer !important;
+    }
+
+    #beautify-watch-logo ytd-topbar-logo-renderer {
+      display: flex !important;
+      align-items: center !important;
+      height: 32px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    #beautify-watch-logo ytd-topbar-logo-renderer #logo {
+      display: flex !important;
+      align-items: center !important;
+      height: 32px !important;
+      padding: 0 !important;
+      pointer-events: none !important;
+    }
+
+    #beautify-watch-logo ytd-topbar-logo-renderer #logo-icon {
+      width: 90px !important;
+      height: 20px !important;
+    }
+
+    #beautify-watch-logo #country-code {
+      display: none !important;
+    }
+
+    #beautify-watch-logo.beautify-watch-logo-text {
+      display: flex !important;
+      align-items: center !important;
+      color: #e0def4 !important;
+      font-family: "Roboto", "Arial", sans-serif !important;
+      font-size: 20px !important;
+      font-weight: 700 !important;
+      letter-spacing: -1px !important;
+    }
+
+    #beautify-watch-logo.beautify-watch-logo-text::before {
+      content: "";
+      width: 22px;
+      height: 16px;
+      margin-right: 6px;
+      background: #FF0033;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+
+    #beautify-watch-avatar img {
+      display: block !important;
+      width: 32px !important;
+      height: 32px !important;
+      border-radius: 0 !important;
+      object-fit: cover !important;
+    }
+
+    #beautify-comment-sort {
+      display: flex !important;
+      align-items: center !important;
+      gap: 2px !important;
+    }
+
+    #beautify-comment-sort button {
+      height: 28px !important;
+      margin: 0 !important;
+      padding: 0 10px !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: #191724 !important;
+      color: #e0def4 !important;
+      font-family: "Roboto", "Arial", sans-serif !important;
+      font-size: 12px !important;
+      font-weight: 500 !important;
+      line-height: 28px !important;
+      cursor: pointer !important;
+    }
+
+    #beautify-comment-sort button:hover {
+      background: #9ccfd8 !important;
+      color: #191724 !important;
+    }
+
+    #beautify-comment-sort button.is-active {
+      background: #EA9A97 !important;
+      color: #191724 !important;
+    }
+
+    ytd-comments-header-renderer {
+      position: relative !important;
+    }
+
+    .beautify-native-sort {
+      position: absolute !important;
+      top: 0 !important;
+      right: 0 !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    ytd-comment-simplebox-renderer,
+    ytd-comments#comments #simple-box,
+    ytd-comments#comments #comment-simplebox,
+    ytd-comments#comments ytd-commentbox,
+    ytd-comments-header-renderer #simplebox-placeholder {
+      display: none !important;
+    }
+
+    ytd-comment-renderer #menu,
+    ytd-comment-renderer #action-menu,
+    ytd-comment-renderer ytd-menu-renderer,
+    ytd-comment-view-model #menu,
+    ytd-comment-view-model #action-menu,
+    ytd-comment-view-model ytd-menu-renderer,
+    ytd-comment-thread-renderer #menu,
+    ytd-comment-action-buttons-renderer #menu,
+    ytd-comment-action-buttons-renderer ytd-menu-renderer {
+      display: none !important;
+    }
+
+    ytd-comment-renderer #main,
+    ytd-comment-view-model #main,
+    ytd-comment-thread-renderer #main {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      margin-right: 0 !important;
+      padding-right: 0 !important;
+    }
+
+    ytd-comment-renderer #header,
+    ytd-comment-view-model #header {
+      padding-right: 0 !important;
+    }
+
+    ytd-comment-renderer #action-buttons,
+    ytd-comment-view-model #action-buttons,
+    ytd-comment-action-buttons-renderer #action-buttons {
+      justify-content: flex-start !important;
+      margin-right: 0 !important;
+      padding-right: 0 !important;
+    }
+
+    ytd-comment-renderer #content,
+    ytd-comment-view-model #content {
+      max-width: 100% !important;
+      margin-right: 0 !important;
+      padding-right: 0 !important;
+    }
   `;
   (document.head || document.documentElement).appendChild(style);
 
   const getWatch = () => document.querySelector('ytd-watch-flexy');
+  const isVisible = el => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+
+  let sortMode = 'top';
+
+  function fillWatchLogo(logo) {
+    if (logo.firstElementChild) return;
+    const source = document.querySelector(
+      'ytd-masthead ytd-topbar-logo-renderer'
+    );
+    if (source) {
+      const clone = source.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.querySelector('#country-code')?.remove();
+      if (clone.querySelector('yt-icon, img, svg')) {
+        logo.textContent = '';
+        logo.classList.remove('beautify-watch-logo-text');
+        logo.appendChild(clone);
+        return;
+      }
+    }
+    logo.textContent = 'YouTube';
+    logo.classList.add('beautify-watch-logo-text');
+  }
+
+  function ensureWatchHeader(target) {
+    let header = document.getElementById('beautify-watch-header');
+    if (!header) {
+      header = document.createElement('div');
+      header.id = 'beautify-watch-header';
+
+      const logo = document.createElement('div');
+      logo.id = 'beautify-watch-logo';
+      logo.className = 'beautify-logo-trigger';
+      logo.setAttribute('role', 'button');
+      logo.setAttribute('tabindex', '0');
+      logo.setAttribute('aria-label', 'YouTube menu');
+      fillWatchLogo(logo);
+
+      const activate = event => {
+        event.preventDefault();
+        event.stopPropagation();
+        window.__beautifyToggleLogoMenu?.(logo);
+      };
+      logo.addEventListener('click', activate, true);
+      logo.addEventListener(
+        'keydown',
+        event => {
+          if (event.key === 'Enter' || event.key === ' ') activate(event);
+        },
+        true
+      );
+      header.appendChild(logo);
+    }
+
+    const logo = header.querySelector('#beautify-watch-logo');
+    if (logo) fillWatchLogo(logo);
+
+    if (!header.querySelector('#beautify-watch-avatar')) {
+      const avatarBtn = document.querySelector('ytd-masthead #avatar-btn');
+      const img = avatarBtn?.querySelector('img');
+      if (img?.src) {
+        const avatar = document.createElement('a');
+        avatar.id = 'beautify-watch-avatar';
+        avatar.href = '/feed/you';
+        avatar.setAttribute('aria-label', 'Account');
+        const image = document.createElement('img');
+        image.src = img.src;
+        image.alt = '';
+        avatar.appendChild(image);
+        header.appendChild(avatar);
+      }
+    }
+
+    if (header.parentElement !== target || target.firstElementChild !== header) {
+      target.insertBefore(header, target.firstElementChild);
+    }
+  }
+
+  function findCommentsHeader(watch) {
+    return watch.querySelector('ytd-comments-header-renderer');
+  }
+
+  function findSortRoot(header) {
+    return (
+      header?.querySelector('#sort-menu, yt-sort-menu') ||
+      header?.querySelector('yt-dropdown-menu')
+    );
+  }
+
+  function setSortActive(group) {
+    for (const button of group.querySelectorAll('button')) {
+      button.classList.toggle('is-active', button.dataset.sort === sortMode);
+    }
+  }
+
+  function ensureCommentSort(watch) {
+    const commentsHeader = findCommentsHeader(watch);
+    if (!commentsHeader) return;
+
+    let group = document.getElementById('beautify-comment-sort');
+    if (!group) {
+      group = document.createElement('div');
+      group.id = 'beautify-comment-sort';
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', 'Sort comments');
+      for (const [key, label] of [['top', 'Top'], ['newest', 'Newest']]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.sort = key;
+        button.textContent = label;
+        button.addEventListener('click', event => {
+          event.preventDefault();
+          event.stopPropagation();
+          applySort(watch, key);
+        });
+        group.appendChild(button);
+      }
+    }
+
+    const sortRoot = findSortRoot(commentsHeader);
+    if (sortRoot) {
+      sortRoot.classList.add('beautify-native-sort');
+      if (group.parentElement !== sortRoot.parentElement) {
+        sortRoot.parentElement.insertBefore(group, sortRoot);
+      }
+    } else if (group.parentElement !== commentsHeader) {
+      commentsHeader.appendChild(group);
+    }
+
+    if (!group.dataset.initialized) {
+      const selected = sortRoot?.querySelector(
+        '[aria-checked="true"], [selected]'
+      );
+      const label = (selected?.textContent || '').toLowerCase();
+      if (/newest|сначала новые|новые/i.test(label)) sortMode = 'newest';
+      group.dataset.initialized = '1';
+    }
+
+    setSortActive(group);
+  }
+
+  function applySort(watch, mode) {
+    sortMode = mode;
+    const group = document.getElementById('beautify-comment-sort');
+    if (group) setSortActive(group);
+
+    const commentsHeader = findCommentsHeader(watch);
+    const sortRoot = findSortRoot(commentsHeader);
+    if (!sortRoot) return;
+
+    const trigger =
+      sortRoot.querySelector('button, #button, yt-button-shape button') ||
+      sortRoot;
+    trigger.click();
+
+    setTimeout(() => {
+      const labels =
+        mode === 'top'
+          ? ['top comments', 'популярные', 'топ']
+          : ['newest first', 'сначала новые', 'новые'];
+      const items = [
+        ...document.querySelectorAll(
+          'yt-sort-menu-item-renderer, tp-yt-paper-item, ytd-menu-service-item-renderer, ytd-menu-navigation-item-renderer, [role="menuitem"], [role="option"]'
+        ),
+      ].filter(isVisible);
+      const item = items.find(el => {
+        const value = (el.innerText || el.textContent || '')
+          .trim()
+          .toLowerCase();
+        return value && labels.some(label => value.includes(label));
+      });
+      if (item) item.click();
+    }, 180);
+  }
 
   function moveComments() {
     const watch = getWatch();
@@ -507,6 +773,9 @@
     if (comments.parentElement !== target) {
       target.insertBefore(comments, target.firstElementChild);
     }
+
+    ensureWatchHeader(target);
+    ensureCommentSort(watch);
   }
 
   let timer = 0;
@@ -519,6 +788,14 @@
   window.addEventListener('yt-page-data-updated', schedule, true);
   document.addEventListener('yt-page-data-updated', schedule, true);
 
+  window.addEventListener(
+    'yt-navigate-finish',
+    () => {
+      sortMode = 'top';
+    },
+    true
+  );
+
   const observer = new MutationObserver(schedule);
   observer.observe(document.documentElement, { childList: true, subtree: true });
 
@@ -527,4 +804,3 @@
   }
   schedule();
 })();
-
