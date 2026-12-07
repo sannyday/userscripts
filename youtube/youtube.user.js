@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.22
+// @version      2.0.23
 // @description  YouTube logo menu, navigation chips, watch header, comment cleanup and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -619,6 +619,8 @@
   const isVisible = el => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
 
   let sortMode = 'top';
+  let cachedAvatarSrc = '';
+  let cachedAvatarSrcset = '';
 
   function fillWatchLogo(logo) {
     if (logo.dataset.filled === '1') return;
@@ -682,10 +684,16 @@
       '';
     const avatarSrcset =
       avatarImg?.srcset || avatarShadow?.getAttribute('srcset') || '';
+    if (avatarSrc) {
+      cachedAvatarSrc = avatarSrc;
+      cachedAvatarSrcset = avatarSrcset;
+    }
+    const finalAvatarSrc = avatarSrc || cachedAvatarSrc;
+    const finalAvatarSrcset = avatarSrcset || cachedAvatarSrcset;
 
     const shadowSource = avatarBtn?.querySelector('yt-img-shadow');
     let avatar = header.querySelector('#beautify-watch-avatar');
-    if (!avatar && (avatarSrc || shadowSource)) {
+    if (!avatar && (finalAvatarSrc || shadowSource)) {
       avatar = document.createElement('a');
       avatar.id = 'beautify-watch-avatar';
       avatar.href = '/feed/you';
@@ -695,34 +703,34 @@
     }
 
     if (avatar) {
-      if (!avatar.firstElementChild && (shadowSource || avatarSrc)) {
+      if (!avatar.firstElementChild && (shadowSource || finalAvatarSrc)) {
         if (shadowSource) {
           const clone = shadowSource.cloneNode(true);
           clone.removeAttribute('id');
-          if (avatarSrc) clone.setAttribute('src', avatarSrc);
-          if (avatarSrcset) clone.setAttribute('srcset', avatarSrcset);
+          if (finalAvatarSrc) clone.setAttribute('src', finalAvatarSrc);
+          if (finalAvatarSrcset) clone.setAttribute('srcset', finalAvatarSrcset);
           avatar.appendChild(clone);
         } else {
           const image = document.createElement('img');
           image.alt = '';
-          image.src = avatarSrc;
-          if (avatarSrcset) image.srcset = avatarSrcset;
+          image.src = finalAvatarSrc;
+          if (finalAvatarSrcset) image.srcset = finalAvatarSrcset;
           avatar.appendChild(image);
         }
       }
 
       const clonedShadow = avatar.querySelector('yt-img-shadow');
-      if (clonedShadow && avatarSrc) {
-        if (clonedShadow.getAttribute('src') !== avatarSrc) {
-          clonedShadow.setAttribute('src', avatarSrc);
+      if (clonedShadow && finalAvatarSrc) {
+        if (clonedShadow.getAttribute('src') !== finalAvatarSrc) {
+          clonedShadow.setAttribute('src', finalAvatarSrc);
         }
-        if (avatarSrcset) clonedShadow.setAttribute('srcset', avatarSrcset);
+        if (finalAvatarSrcset) clonedShadow.setAttribute('srcset', finalAvatarSrcset);
       }
 
       const image = avatar.querySelector('img');
-      if (image && avatarSrc && image.getAttribute('src') !== avatarSrc) {
-        image.src = avatarSrc;
-        if (avatarSrcset) image.srcset = avatarSrcset;
+      if (image && finalAvatarSrc && image.getAttribute('src') !== finalAvatarSrc) {
+        image.src = finalAvatarSrc;
+        if (finalAvatarSrcset) image.srcset = finalAvatarSrcset;
       }
     }
 
@@ -904,7 +912,7 @@
         const item = sortItem(mode);
         if (item) pointerClick(item);
         else tryTrigger(index + 1);
-      }, 250);
+      }, 350);
     };
 
     tryTrigger(0);
