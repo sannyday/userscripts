@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.20
+@version        2.0.21
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -28,6 +28,7 @@
   }
 
   ytd-watch-flexy ytd-watch-metadata #description,
+  ytd-watch-flexy ytd-watch-metadata #description-inner,
   ytd-watch-flexy ytd-watch-metadata #description-inline-expander,
   ytd-watch-flexy ytd-watch-metadata ytd-text-inline-expander,
   ytd-watch-flexy ytd-watch-metadata ytd-text-inline-expander #snippet,
@@ -35,15 +36,32 @@
   ytd-watch-flexy ytd-watch-metadata #description-inline-expander #snippet,
   ytd-watch-flexy ytd-watch-metadata #description-inline-expander #snippet-text,
   ytd-watch-flexy ytd-watch-metadata #description ytd-expander,
-  ytd-watch-flexy ytd-watch-metadata #description ytd-expander #content {
+  ytd-watch-flexy ytd-watch-metadata #description ytd-expander #content,
+  ytd-watch-flexy ytd-watch-metadata #description ytd-expander #content #content-text,
+  ytd-watch-flexy ytd-watch-metadata #description-inner #content {
     max-height: none !important;
+    height: auto !important;
     overflow: visible !important;
     -webkit-line-clamp: unset !important;
+    display: block !important;
+  }
+
+  ytd-watch-flexy ytd-watch-metadata #description,
+  ytd-watch-flexy ytd-watch-metadata #description-inner,
+  ytd-watch-flexy ytd-watch-metadata #description-inline-expander,
+  ytd-watch-flexy ytd-watch-metadata ytd-text-inline-expander,
+  ytd-watch-flexy ytd-watch-metadata ytd-expander {
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
   }
 
   ytd-watch-flexy ytd-watch-metadata #description #expand,
+  ytd-watch-flexy ytd-watch-metadata #description #collapse,
   ytd-watch-flexy ytd-watch-metadata #description-inline-expander #expand,
-  ytd-watch-flexy ytd-watch-metadata ytd-text-inline-expander #expand {
+  ytd-watch-flexy ytd-watch-metadata #description-inline-expander #collapse,
+  ytd-watch-flexy ytd-watch-metadata ytd-text-inline-expander #expand,
+  ytd-watch-flexy ytd-watch-metadata ytd-text-inline-expander #collapse {
     display: none !important;
   }
 

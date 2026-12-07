@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.16
+// @version      2.0.17
 // @description  YouTube logo menu, navigation chips, watch header, comment cleanup and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -155,12 +155,15 @@
     const metadata = document.querySelector('ytd-watch-metadata');
     if (!metadata) return;
 
-    const expander = metadata.querySelector('ytd-text-inline-expander');
+    const expander = metadata.querySelector(
+      'ytd-text-inline-expander, #description ytd-expander, #description-inner ytd-expander'
+    );
     if (!expander) return;
 
     expander.setAttribute('expanded', '');
+    expander.removeAttribute('collapsed');
 
-    const expand = expander.querySelector('#expand');
+    const expand = expander.querySelector('#expand, #more');
     if (expand && !expand.dataset.beautifyExpanded) {
       expand.dataset.beautifyExpanded = '1';
       expand.click();
@@ -425,48 +428,33 @@
       cursor: pointer !important;
     }
 
-    #beautify-watch-logo ytd-topbar-logo-renderer {
-      display: flex !important;
-      align-items: center !important;
-      height: 32px !important;
-      margin: 0 !important;
-      padding: 0 !important;
+    #beautify-watch-logo .beautify-watch-logo-mark {
+      position: relative !important;
+      width: 30px !important;
+      height: 21px !important;
+      margin-right: 7px !important;
+      background: #FF0033 !important;
+      border-radius: 4px !important;
     }
 
-    #beautify-watch-logo ytd-topbar-logo-renderer #logo {
-      display: flex !important;
-      align-items: center !important;
-      height: 32px !important;
-      padding: 0 !important;
-      pointer-events: none !important;
+    #beautify-watch-logo .beautify-watch-logo-mark::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-left: 9px solid #ffffff;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
     }
 
-    #beautify-watch-logo ytd-topbar-logo-renderer #logo-icon {
-      width: 90px !important;
-      height: 20px !important;
-    }
-
-    #beautify-watch-logo #country-code {
-      display: none !important;
-    }
-
-    #beautify-watch-logo.beautify-watch-logo-text {
-      display: flex !important;
-      align-items: center !important;
+    #beautify-watch-logo .beautify-watch-logo-word {
       color: #e0def4 !important;
       font-family: "Roboto", "Arial", sans-serif !important;
-      font-size: 20px !important;
+      font-size: 18px !important;
       font-weight: 700 !important;
-      letter-spacing: -1px !important;
-    }
-
-    #beautify-watch-logo.beautify-watch-logo-text::before {
-      content: "";
-      width: 22px;
-      height: 16px;
-      margin-right: 6px;
-      background: #FF0033;
-      clip-path: polygon(0 0, 100% 50%, 0 100%);
+      letter-spacing: -0.5px !important;
+      line-height: 1 !important;
     }
 
     #beautify-watch-avatar img {
@@ -572,6 +560,43 @@
       margin-right: 0 !important;
       padding-right: 0 !important;
     }
+
+    ytd-comment-renderer ytd-comment-actions-renderer,
+    ytd-comment-view-model ytd-comment-actions-renderer,
+    ytd-comment-renderer #action-buttons,
+    ytd-comment-view-model #action-buttons,
+    ytd-comment-renderer #reply-button-end,
+    ytd-comment-view-model #reply-button-end {
+      display: none !important;
+    }
+
+    .beautify-comment-likes {
+      margin-left: 6px !important;
+      color: #908caa !important;
+      font-size: 12px !important;
+      white-space: nowrap !important;
+    }
+
+    ytd-comment-thread-renderer #line,
+    ytd-comment-thread-renderer .thread-line,
+    ytd-comment-thread-renderer #comment-replies #line,
+    ytd-comment-thread-renderer #replies #line,
+    ytd-comment-thread-renderer #replies,
+    ytd-comment-replies-renderer,
+    ytd-comment-replies-renderer #line,
+    ytd-comment-renderer #line {
+      border-radius: 0 !important;
+      border-top: 0 !important;
+      background-image: none !important;
+    }
+
+    ytd-comment-thread-renderer #replies::before,
+    ytd-comment-thread-renderer #replies::after,
+    ytd-comment-replies-renderer::before,
+    ytd-comment-replies-renderer::after {
+      border-radius: 0 !important;
+      border-top: 0 !important;
+    }
   `;
   (document.head || document.documentElement).appendChild(style);
 
@@ -581,23 +606,14 @@
   let sortMode = 'top';
 
   function fillWatchLogo(logo) {
-    if (logo.firstElementChild) return;
-    const source = document.querySelector(
-      'ytd-masthead ytd-topbar-logo-renderer'
-    );
-    if (source) {
-      const clone = source.cloneNode(true);
-      clone.removeAttribute('id');
-      clone.querySelector('#country-code')?.remove();
-      if (clone.querySelector('yt-icon, img, svg')) {
-        logo.textContent = '';
-        logo.classList.remove('beautify-watch-logo-text');
-        logo.appendChild(clone);
-        return;
-      }
-    }
-    logo.textContent = 'YouTube';
-    logo.classList.add('beautify-watch-logo-text');
+    if (logo.dataset.filled === '1') return;
+    logo.dataset.filled = '1';
+    const mark = document.createElement('span');
+    mark.className = 'beautify-watch-logo-mark';
+    const word = document.createElement('span');
+    word.className = 'beautify-watch-logo-word';
+    word.textContent = 'YouTube';
+    logo.append(mark, word);
   }
 
   function ensureWatchHeader(target) {
@@ -751,6 +767,40 @@
     }, 180);
   }
 
+  function decorateComments(watch) {
+    for (const comment of watch.querySelectorAll(
+      'ytd-comment-renderer, ytd-comment-view-model'
+    )) {
+      const time = comment.querySelector('#published-time');
+      const header = comment.querySelector('#header, #header-author');
+      const anchor = time || header;
+      if (!anchor) continue;
+
+      let badge = comment.querySelector('.beautify-comment-likes');
+      const likeButton = comment.querySelector('#like-button');
+      const countEl =
+        likeButton?.querySelector('#like-count, #vote-count-middle, #count') ||
+        comment.querySelector('#like-count');
+      const raw = (countEl?.textContent || likeButton?.textContent || '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const match = raw.match(/(\d[\d.,]*\s*[KMB]?)/i);
+      const value = match ? match[1].trim() : '';
+
+      if (!value) {
+        badge?.remove();
+        continue;
+      }
+
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'beautify-comment-likes';
+        anchor.insertAdjacentElement('afterend', badge);
+      }
+      badge.textContent = `· ${value}`;
+    }
+  }
+
   function moveComments() {
     const watch = getWatch();
     if (!watch) return;
@@ -779,6 +829,7 @@
 
     ensureWatchHeader(target);
     ensureCommentSort(watch);
+    decorateComments(watch);
   }
 
   let timer = 0;
