@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.19
+// @version      2.0.20
 // @description  YouTube logo menu, navigation chips, watch header, comment cleanup and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -457,6 +457,14 @@
       line-height: 1 !important;
     }
 
+    #beautify-watch-avatar {
+      display: block !important;
+      flex: 0 0 auto !important;
+      width: 32px !important;
+      height: 32px !important;
+      background: #26233a !important;
+    }
+
     #beautify-watch-avatar img {
       display: block !important;
       width: 32px !important;
@@ -503,8 +511,10 @@
     .beautify-native-sort {
       position: absolute !important;
       top: 0 !important;
-      right: 0 !important;
-      opacity: 0 !important;
+      left: -9999px !important;
+      width: auto !important;
+      height: auto !important;
+      opacity: 1 !important;
       pointer-events: none !important;
     }
 
@@ -572,6 +582,8 @@
     }
 
     .beautify-comment-likes {
+      display: inline-flex !important;
+      align-items: center !important;
       margin-left: 6px !important;
       color: #908caa !important;
       font-size: 12px !important;
@@ -650,19 +662,41 @@
     const logo = header.querySelector('#beautify-watch-logo');
     if (logo) fillWatchLogo(logo);
 
-    if (!header.querySelector('#beautify-watch-avatar')) {
-      const avatarBtn = document.querySelector('ytd-masthead #avatar-btn');
-      const img = avatarBtn?.querySelector('img');
-      if (img?.src) {
-        const avatar = document.createElement('a');
-        avatar.id = 'beautify-watch-avatar';
-        avatar.href = '/feed/you';
-        avatar.setAttribute('aria-label', 'Account');
-        const image = document.createElement('img');
-        image.src = img.src;
-        image.alt = '';
-        avatar.appendChild(image);
-        header.appendChild(avatar);
+    const avatarBtn = document.querySelector('ytd-masthead #avatar-btn');
+    const avatarImg =
+      avatarBtn?.querySelector('img') ||
+      avatarBtn?.querySelector('yt-img-shadow img');
+    const avatarShadow = avatarBtn?.querySelector('yt-img-shadow');
+    const avatarBg = avatarShadow
+      ? getComputedStyle(avatarShadow).backgroundImage
+      : avatarBtn
+        ? getComputedStyle(avatarBtn).backgroundImage
+        : '';
+    const avatarBgUrl = avatarBg.match(/url\("?([^")]+)"?\)/);
+    const avatarSrc =
+      avatarImg?.src ||
+      avatarShadow?.getAttribute('src') ||
+      avatarBgUrl?.[1] ||
+      '';
+    const avatarSrcset =
+      avatarImg?.srcset || avatarShadow?.getAttribute('srcset') || '';
+
+    let avatar = header.querySelector('#beautify-watch-avatar');
+    if (!avatar && avatarSrc) {
+      avatar = document.createElement('a');
+      avatar.id = 'beautify-watch-avatar';
+      avatar.href = '/feed/you';
+      avatar.setAttribute('aria-label', 'Account');
+      const image = document.createElement('img');
+      image.alt = '';
+      avatar.appendChild(image);
+      header.appendChild(avatar);
+    }
+    if (avatar && avatarSrc) {
+      const image = avatar.querySelector('img');
+      if (image && image.getAttribute('src') !== avatarSrc) {
+        image.src = avatarSrc;
+        if (avatarSrcset) image.srcset = avatarSrcset;
       }
     }
 
@@ -676,9 +710,27 @@
   }
 
   function findSortRoot(header) {
-    return (
+    const direct =
       header?.querySelector('#sort-menu, yt-sort-menu') ||
-      header?.querySelector('yt-dropdown-menu')
+      header?.querySelector('yt-dropdown-menu');
+    if (direct) return direct;
+    const buttons = [...(header?.querySelectorAll('button, [role="button"]') || [])];
+    const button = buttons.find(el =>
+      /sort|сортир/i.test(
+        `${el.getAttribute('aria-label') || ''} ${el.textContent || ''}`
+      )
+    );
+    if (button) return button;
+
+    const label = [...(header?.querySelectorAll('*') || [])].find(
+      el =>
+        el.children.length === 0 &&
+        /sort by|сортир/i.test(el.textContent || '')
+    );
+    return (
+      label?.closest(
+        'button, yt-dropdown-menu, yt-sort-menu, [role="button"]'
+      ) || null
     );
   }
 
@@ -734,38 +786,89 @@
     setSortActive(group);
   }
 
+  function pointerClick(el) {
+    if (!el) return;
+    const options = {
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+      view: window,
+    };
+    el.dispatchEvent(new PointerEvent('pointerdown', options));
+    el.dispatchEvent(new MouseEvent('mousedown', options));
+    el.dispatchEvent(new PointerEvent('pointerup', options));
+    el.dispatchEvent(new MouseEvent('mouseup', options));
+    el.dispatchEvent(new MouseEvent('click', options));
+  }
+
+  function sortItem(mode) {
+    const labels =
+      mode === 'top'
+        ? ['top comments', 'популярные', 'топ']
+        : ['newest first', 'сначала новые', 'новые'];
+    const selector =
+      'yt-sort-menu-item-renderer, tp-yt-paper-item, ytd-menu-service-item-renderer, ytd-menu-navigation-item-renderer, [role="menuitem"], [role="option"]';
+    const roots = [document];
+    const sortRoot = findSortRoot(document.querySelector('ytd-comments-header-renderer'));
+    if (sortRoot) {
+      roots.push(sortRoot);
+      if (sortRoot.shadowRoot) roots.push(sortRoot.shadowRoot);
+    }
+    for (const root of roots) {
+      const items = [...root.querySelectorAll(selector)];
+      const item = items.find(el => {
+        const value = (el.textContent || '')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toLowerCase();
+        return value && labels.some(label => value.includes(label));
+      });
+      if (item) return item;
+    }
+    return null;
+  }
+
   function applySort(watch, mode) {
     sortMode = mode;
     const group = document.getElementById('beautify-comment-sort');
     if (group) setSortActive(group);
 
+    const direct = sortItem(mode);
+    if (direct) {
+      pointerClick(direct);
+      return;
+    }
+
     const commentsHeader = findCommentsHeader(watch);
     const sortRoot = findSortRoot(commentsHeader);
     if (!sortRoot) return;
 
-    const trigger =
-      sortRoot.querySelector('button, #button, yt-button-shape button') ||
-      sortRoot;
-    trigger.click();
+    const triggers = [
+      ...new Set(
+        [
+          sortRoot.querySelector('button'),
+          sortRoot.querySelector('#button'),
+          sortRoot.querySelector('yt-button-shape button'),
+          sortRoot.querySelector('tp-yt-paper-button'),
+          sortRoot.querySelector('yt-icon-button'),
+          sortRoot.querySelector('[role="button"]'),
+          sortRoot.querySelector('yt-dropdown-menu'),
+          sortRoot,
+        ].filter(Boolean)
+      ),
+    ];
 
-    setTimeout(() => {
-      const labels =
-        mode === 'top'
-          ? ['top comments', 'популярные', 'топ']
-          : ['newest first', 'сначала новые', 'новые'];
-      const items = [
-        ...document.querySelectorAll(
-          'yt-sort-menu-item-renderer, tp-yt-paper-item, ytd-menu-service-item-renderer, ytd-menu-navigation-item-renderer, [role="menuitem"], [role="option"]'
-        ),
-      ].filter(isVisible);
-      const item = items.find(el => {
-        const value = (el.innerText || el.textContent || '')
-          .trim()
-          .toLowerCase();
-        return value && labels.some(label => value.includes(label));
-      });
-      if (item) item.click();
-    }, 180);
+    const tryTrigger = index => {
+      if (index >= triggers.length) return;
+      triggers[index].click();
+      setTimeout(() => {
+        const item = sortItem(mode);
+        if (item) pointerClick(item);
+        else tryTrigger(index + 1);
+      }, 250);
+    };
+
+    tryTrigger(0);
   }
 
   function decorateComments(watch) {
@@ -774,19 +877,30 @@
     )) {
       const time = comment.querySelector('#published-time');
       const header = comment.querySelector('#header, #header-author');
-      const anchor = time || header;
+      const author = comment.querySelector(
+        '#author-text, a#author-text, a[href^="/@"]'
+      );
+      const anchor = time || header || author?.parentElement;
       if (!anchor) continue;
 
       let badge = comment.querySelector('.beautify-comment-likes');
-      const likeButton = comment.querySelector('#like-button');
+      const likeButton = comment.querySelector(
+        '#like-button, #like-button button, [aria-label*="like" i]'
+      );
       const countEl =
         likeButton?.querySelector('#like-count, #vote-count-middle, #count') ||
-        comment.querySelector('#like-count');
+        comment.querySelector('#like-count, #vote-count-middle');
+      const actionRow = comment.querySelector(
+        'ytd-comment-actions-renderer, ytd-comment-action-buttons-renderer, yt-comment-actions-view-model, #action-buttons'
+      );
       const raw = (
         countEl?.textContent ||
         likeButton?.textContent ||
         likeButton?.getAttribute('aria-label') ||
         likeButton?.getAttribute('title') ||
+        actionRow?.textContent ||
+        actionRow?.shadowRoot?.textContent ||
+        likeButton?.shadowRoot?.textContent ||
         ''
       )
         .replace(/\s+/g, ' ')
