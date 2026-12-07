@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.5
+// @version      2.0.6
 // @description  YouTube logo menu, topbar cleanup, description expansion and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -211,7 +211,9 @@
 
   function addCardActions() {
     for (const card of document.querySelectorAll('ytd-rich-item-renderer')) {
-      const row = card.querySelector('.ytContentMetadataViewModelMetadataRow');
+      const row = card.querySelector('.ytContentMetadataViewModelMetadataRow') ||
+        card.querySelector('.ytLockupMetadataViewModelTextContainer') ||
+        card.querySelector('.ytLockupMetadataViewModelHost');
       if (!row || row.querySelector('.beautify-card-actions')) continue;
 
       const wrapper = document.createElement('div');
@@ -277,9 +279,16 @@
   );
 
   let timer = 0;
+  let scheduled = false;
+
   function schedule() {
+    if (scheduled) return;
+    scheduled = true;
     clearTimeout(timer);
-    timer = setTimeout(run, 150);
+    timer = setTimeout(() => {
+      scheduled = false;
+      run();
+    }, 150);
   }
 
   window.addEventListener('yt-navigate-finish', schedule, true);
