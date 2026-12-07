@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.14
+@version        2.0.15
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -965,7 +965,8 @@
 /* Two chip rows with reserved header height; active chip uses its shape. */
 @-moz-document domain("youtube.com") {
   ytd-feed-filter-chip-bar-renderer {
-    height: 64px !important;
+    height: auto !important;
+    min-height: 64px !important;
     max-height: none !important;
     overflow: visible !important;
   }
@@ -974,8 +975,9 @@
   ytd-feed-filter-chip-bar-renderer #chips-content,
   ytd-feed-filter-chip-bar-renderer #scroll-container,
   ytd-feed-filter-chip-bar-renderer #chips {
-    height: 64px !important;
-    max-height: 64px !important;
+    height: auto !important;
+    min-height: 64px !important;
+    max-height: none !important;
     overflow: visible !important;
   }
 
@@ -995,7 +997,7 @@
   }
 
   ytd-rich-grid-renderer #header.ytd-rich-grid-renderer {
-    height: 64px !important;
+    height: auto !important;
     min-height: 64px !important;
     max-height: none !important;
   }
@@ -1134,7 +1136,7 @@
     text-align: left !important;
   }
 
-  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > .ytAttributedStringHost:not(:first-child):not(:last-child)::after {
+  ytd-rich-item-renderer .ytContentMetadataViewModelMetadataRow > .ytAttributedStringHost:not(:first-child):has(~ .ytAttributedStringHost)::after {
     content: " · ";
     color: #908caa;
     white-space: pre;
@@ -1436,9 +1438,13 @@
   }
 }
 
-/* Show action icons (the global metadata SVG hide rule was hitting them too). */
+/* Show action icons on the views/date line, right aligned. */
 @-moz-document domain("youtube.com") {
   ytd-rich-item-renderer .beautify-card-actions {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    margin: 0 0 0 auto !important;
+    padding: 0 !important;
     justify-content: flex-end !important;
   }
 
@@ -1447,5 +1453,65 @@
     width: 16px !important;
     height: 16px !important;
     fill: currentColor !important;
+  }
+}
+
+/* Home chip bar: right-aligned tail chips plus navigation chips. */
+@-moz-document domain("youtube.com") {
+  ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer.beautify-chip-right-start,
+  ytd-feed-filter-chip-bar-renderer #chips > yt-chip-cloud-chip-renderer.beautify-chip-right-start,
+  ytd-feed-filter-chip-bar-renderer #chips-content > yt-chip-cloud-chip-renderer.beautify-chip-right-start {
+    margin-left: auto !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-nav {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer #chips > .beautify-chip-nav.beautify-chip-nav-wrap,
+  ytd-feed-filter-chip-bar-renderer #chips-content > .beautify-chip-nav.beautify-chip-nav-wrap,
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-nav.beautify-chip-nav-wrap {
+    margin-left: auto !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-nav .beautify-chip-link {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    margin: 0 !important;
+    padding: 0 10px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #191724 !important;
+    color: #e0def4 !important;
+    font-family: "Roboto", "Arial", sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 32px !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-nav .beautify-chip-link:hover,
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-nav .beautify-chip-link:focus-visible {
+    background: #9ccfd8 !important;
+    color: #191724 !important;
+  }
+
+  ytd-feed-filter-chip-bar-renderer .beautify-chip-nav .beautify-chip-link.is-active {
+    background: #EA9A97 !important;
+    color: #191724 !important;
   }
 }

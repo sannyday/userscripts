@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.8
-// @description  YouTube logo menu, topbar cleanup, description expansion and comments on the right
+// @version      2.0.9
+// @description  YouTube logo menu, navigation chips, topbar cleanup, description expansion and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
 // @grant        none
@@ -19,6 +19,31 @@
     { label: 'Playlists', href: '/feed/playlists' },
     { label: 'Watch Later', href: '/playlist?list=WL' },
     { label: 'History', href: '/feed/history' },
+  ];
+
+  const NAV_CHIPS = [
+    {
+      label: 'Subscriptions',
+      href: '/feed/subscriptions',
+      active: () => location.pathname === '/feed/subscriptions',
+    },
+    {
+      label: 'Playlists',
+      href: '/feed/playlists',
+      active: () => location.pathname.startsWith('/feed/playlists'),
+    },
+    {
+      label: 'Watch Later',
+      href: '/playlist?list=WL',
+      active: () =>
+        location.pathname === '/playlist' &&
+        new URLSearchParams(location.search).get('list') === 'WL',
+    },
+    {
+      label: 'History',
+      href: '/feed/history',
+      active: () => location.pathname === '/feed/history',
+    },
   ];
 
   let logoMenu = null;
@@ -243,8 +268,56 @@
     }
   }
 
+  function addNavChips() {
+    const bars = [...document.querySelectorAll('ytd-feed-filter-chip-bar-renderer')];
+    const bar = bars.find(el => el.getClientRects().length) || bars[0];
+    if (!bar) return;
+
+    const chips = [...bar.querySelectorAll('yt-chip-cloud-chip-renderer')];
+    if (!chips.length) return;
+
+    const container = chips[0].parentElement;
+    if (!container) return;
+
+    let nav = [...container.children].find(el =>
+      el.classList.contains('beautify-chip-nav')
+    );
+    if (!nav) {
+      nav = document.createElement('div');
+      nav.className = 'beautify-chip-nav';
+      nav.setAttribute('aria-label', 'YouTube sections');
+      for (const item of NAV_CHIPS) {
+        const link = document.createElement('a');
+        link.className = 'beautify-chip-link';
+        link.href = item.href;
+        link.textContent = item.label;
+        nav.appendChild(link);
+      }
+    }
+    if (nav.parentElement !== container) container.appendChild(nav);
+
+    for (const chip of chips) chip.classList.remove('beautify-chip-right-start');
+    chips.at(-3)?.classList.add('beautify-chip-right-start');
+
+    const lastChip = chips[chips.length - 1];
+    const wrapped =
+      nav.getBoundingClientRect().top > lastChip.getBoundingClientRect().top + 1;
+    nav.classList.toggle('beautify-chip-nav-wrap', wrapped);
+
+    const links = [...nav.children];
+    for (let index = 0; index < NAV_CHIPS.length; index += 1) {
+      const link = links[index];
+      if (!link) continue;
+      const active = NAV_CHIPS[index].active();
+      link.classList.toggle('is-active', active);
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+  }
+
   function run() {
     removeLegacyChips();
+    addNavChips();
     document.getElementById('beautify-nav-panel')?.remove();
     addCardActions();
     removeAutoDubbed();
@@ -302,6 +375,7 @@
   window.addEventListener('yt-navigate-finish', schedule, true);
   window.addEventListener('yt-page-data-updated', schedule, true);
   document.addEventListener('yt-page-data-updated', schedule, true);
+  window.addEventListener('resize', schedule, true);
 
   new MutationObserver(schedule).observe(document.documentElement, {
     childList: true,
