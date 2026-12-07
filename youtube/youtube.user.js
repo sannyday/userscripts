@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.23
+// @version      2.0.24
 // @description  YouTube logo menu, navigation chips, watch header, comment cleanup and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -677,8 +677,10 @@
         ? getComputedStyle(avatarBtn).backgroundImage
         : '';
     const avatarBgUrl = avatarBg.match(/url\("?([^")]+)"?\)/);
+    const avatarShadowImg = avatarShadow?.shadowRoot?.querySelector('img');
     const avatarSrc =
       avatarImg?.src ||
+      avatarShadowImg?.src ||
       avatarShadow?.getAttribute('src') ||
       avatarBgUrl?.[1] ||
       '';
@@ -703,19 +705,17 @@
     }
 
     if (avatar) {
-      if (!avatar.firstElementChild && (shadowSource || finalAvatarSrc)) {
-        if (shadowSource) {
-          const clone = shadowSource.cloneNode(true);
-          clone.removeAttribute('id');
-          if (finalAvatarSrc) clone.setAttribute('src', finalAvatarSrc);
-          if (finalAvatarSrcset) clone.setAttribute('srcset', finalAvatarSrcset);
-          avatar.appendChild(clone);
-        } else {
+      if (!avatar.firstElementChild && (finalAvatarSrc || shadowSource)) {
+        if (finalAvatarSrc) {
           const image = document.createElement('img');
           image.alt = '';
           image.src = finalAvatarSrc;
           if (finalAvatarSrcset) image.srcset = finalAvatarSrcset;
           avatar.appendChild(image);
+        } else {
+          const clone = shadowSource.cloneNode(true);
+          clone.removeAttribute('id');
+          avatar.appendChild(clone);
         }
       }
 
