@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.17
+// @version      2.0.18
 // @description  YouTube logo menu, navigation chips, watch header, comment cleanup and comments on the right
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -563,6 +563,7 @@
 
     ytd-comment-renderer ytd-comment-actions-renderer,
     ytd-comment-view-model ytd-comment-actions-renderer,
+    ytd-comment-action-buttons-renderer,
     ytd-comment-renderer #action-buttons,
     ytd-comment-view-model #action-buttons,
     ytd-comment-renderer #reply-button-end,

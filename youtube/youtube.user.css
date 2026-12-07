@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube
 @namespace      local.youtube
-@version        2.0.21
+@version        2.0.22
 @description    Rosé Pine YouTube layout, squared surfaces, hidden guide, six-column home and logo menu
 @author         sannyday
 @updateURL      https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.css
@@ -44,6 +44,12 @@
     overflow: visible !important;
     -webkit-line-clamp: unset !important;
     display: block !important;
+  }
+
+  ytd-watch-flexy ytd-watch-metadata #bottom-row {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
   }
 
   ytd-watch-flexy ytd-watch-metadata #description,
