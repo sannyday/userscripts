@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.27
+// @version      2.0.29
 // @description  YouTube logo menu, navigation chips, watch wheel volume/speed, watch header and comment cleanup
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -153,6 +153,49 @@
 
   const WHEEL_VOLUME_STEP = 5;
   const WHEEL_SPEED_STEP = 0.25;
+  let wheelToastTimer = 0;
+
+  function showWheelToast(player, text) {
+    let toast = document.getElementById('beautify-wheel-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'beautify-wheel-toast';
+      toast.hidden = true;
+      if (!document.getElementById('beautify-wheel-toast-style')) {
+        const style = document.createElement('style');
+        style.id = 'beautify-wheel-toast-style';
+        style.textContent = `
+          #beautify-wheel-toast {
+            position: absolute !important;
+            left: 50% !important;
+            bottom: 72px !important;
+            transform: translateX(-50%) !important;
+            z-index: 2147483647 !important;
+            padding: 8px 14px !important;
+            background: rgba(25, 23, 36, .92) !important;
+            color: #e0def4 !important;
+            border: 1px solid rgba(224, 222, 244, .18) !important;
+            border-radius: 0 !important;
+            font: 500 15px/1.2 "Roboto", "Arial", sans-serif !important;
+            pointer-events: none !important;
+            white-space: nowrap !important;
+          }
+          #beautify-wheel-toast[hidden] {
+            display: none !important;
+          }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+      }
+    }
+
+    if (player && toast.parentElement !== player) player.appendChild(toast);
+    toast.textContent = text;
+    toast.hidden = false;
+    clearTimeout(wheelToastTimer);
+    wheelToastTimer = setTimeout(() => {
+      toast.hidden = true;
+    }, 900);
+  }
 
   function bindVideoWheel() {
     const root = document.documentElement;
@@ -205,6 +248,7 @@
           } else if (video) {
             video.playbackRate = next;
           }
+          showWheelToast(player, `Speed ${next}×`);
           return;
         }
 
@@ -221,6 +265,7 @@
         } else if (video) {
           video.volume = next / 100;
         }
+        showWheelToast(player, `Volume ${next}%`);
       },
       { capture: true, passive: false }
     );
@@ -484,7 +529,23 @@
     }
 
     ytd-watch-flexy #secondary {
+      position: relative !important;
+      z-index: 2 !important;
       overflow: visible !important;
+      background: #191724 !important;
+    }
+
+    ytd-watch-flexy #primary {
+      min-width: 0 !important;
+    }
+
+    ytd-watch-flexy #primary #player,
+    ytd-watch-flexy #primary ytd-player,
+    ytd-watch-flexy #primary #player-container,
+    ytd-watch-flexy #primary #movie_player {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
     }
 
     #beautify-watch-header {
