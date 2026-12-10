@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.26
+// @version      2.0.27
 // @description  YouTube logo menu, navigation chips, watch wheel volume/speed, watch header and comment cleanup
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -155,34 +155,43 @@
   const WHEEL_SPEED_STEP = 0.25;
 
   function bindVideoWheel() {
-    const player = document.querySelector('#movie_player');
-    if (!player || player.dataset.beautifyWheel === '1') return;
-    player.dataset.beautifyWheel = '1';
+    const root = document.documentElement;
+    if (!root || root.dataset.beautifyWheel === '1') return;
+    root.dataset.beautifyWheel = '1';
 
-    player.addEventListener(
+    document.addEventListener(
       'wheel',
       event => {
         if (!event.deltaY) return;
         if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-        const target = event.target;
-        if (
-          target?.closest?.(
-            '.ytp-chrome-bottom, .ytp-settings-menu, .ytp-panel, .ytp-popup, .ytp-contextmenu, .ytp-volume-panel'
-          )
-        ) {
-          return;
-        }
 
-        const host = event.currentTarget;
-        const video = host.querySelector('video');
+        const target = event.target;
+        const path =
+          typeof event.composedPath === 'function' ? event.composedPath() : [];
+        const players = [...document.querySelectorAll('#movie_player')];
+        const player =
+          players.find(
+            host => path.includes(host) || host.contains(target)
+          ) || null;
+        if (!player) return;
+
+        const onControls = path.some(
+          node =>
+            node?.matches?.(
+              '.ytp-chrome-bottom, .ytp-settings-menu, .ytp-panel, .ytp-popup, .ytp-contextmenu, .ytp-volume-panel'
+            )
+        );
+        if (onControls) return;
+
+        const video = player.querySelector('video');
         const direction = event.deltaY < 0 ? 1 : -1;
         event.preventDefault();
         event.stopPropagation();
 
         if (event.ctrlKey || event.metaKey) {
           const current =
-            typeof host.getPlaybackRate === 'function'
-              ? Number(host.getPlaybackRate())
+            typeof player.getPlaybackRate === 'function'
+              ? Number(player.getPlaybackRate())
               : video?.playbackRate ?? 1;
           const next = Math.min(
             2,
@@ -191,8 +200,8 @@
               Math.round((current + direction * WHEEL_SPEED_STEP) * 100) / 100
             )
           );
-          if (typeof host.setPlaybackRate === 'function') {
-            host.setPlaybackRate(next);
+          if (typeof player.setPlaybackRate === 'function') {
+            player.setPlaybackRate(next);
           } else if (video) {
             video.playbackRate = next;
           }
@@ -200,20 +209,20 @@
         }
 
         const current =
-          typeof host.getVolume === 'function'
-            ? Number(host.getVolume())
+          typeof player.getVolume === 'function'
+            ? Number(player.getVolume())
             : Math.round((video?.volume ?? 1) * 100);
         const next = Math.min(
           100,
           Math.max(0, Math.round(current + direction * WHEEL_VOLUME_STEP))
         );
-        if (typeof host.setVolume === 'function') {
-          host.setVolume(next);
+        if (typeof player.setVolume === 'function') {
+          player.setVolume(next);
         } else if (video) {
           video.volume = next / 100;
         }
       },
-      { passive: false }
+      { capture: true, passive: false }
     );
   }
 
