@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.25
-// @description  YouTube logo menu, navigation chips, watch header, comment cleanup and comments on the right
+// @version      2.0.26
+// @description  YouTube logo menu, navigation chips, watch wheel volume/speed, watch header and comment cleanup
 // @match        https://www.youtube.com/*
 // @run-at       document-start
 // @grant        none
@@ -149,6 +149,72 @@
         }
       }
     }
+  }
+
+  const WHEEL_VOLUME_STEP = 5;
+  const WHEEL_SPEED_STEP = 0.25;
+
+  function bindVideoWheel() {
+    const player = document.querySelector('#movie_player');
+    if (!player || player.dataset.beautifyWheel === '1') return;
+    player.dataset.beautifyWheel = '1';
+
+    player.addEventListener(
+      'wheel',
+      event => {
+        if (!event.deltaY) return;
+        if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+        const target = event.target;
+        if (
+          target?.closest?.(
+            '.ytp-chrome-bottom, .ytp-settings-menu, .ytp-panel, .ytp-popup, .ytp-contextmenu, .ytp-volume-panel'
+          )
+        ) {
+          return;
+        }
+
+        const host = event.currentTarget;
+        const video = host.querySelector('video');
+        const direction = event.deltaY < 0 ? 1 : -1;
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (event.ctrlKey || event.metaKey) {
+          const current =
+            typeof host.getPlaybackRate === 'function'
+              ? Number(host.getPlaybackRate())
+              : video?.playbackRate ?? 1;
+          const next = Math.min(
+            2,
+            Math.max(
+              0.25,
+              Math.round((current + direction * WHEEL_SPEED_STEP) * 100) / 100
+            )
+          );
+          if (typeof host.setPlaybackRate === 'function') {
+            host.setPlaybackRate(next);
+          } else if (video) {
+            video.playbackRate = next;
+          }
+          return;
+        }
+
+        const current =
+          typeof host.getVolume === 'function'
+            ? Number(host.getVolume())
+            : Math.round((video?.volume ?? 1) * 100);
+        const next = Math.min(
+          100,
+          Math.max(0, Math.round(current + direction * WHEEL_VOLUME_STEP))
+        );
+        if (typeof host.setVolume === 'function') {
+          host.setVolume(next);
+        } else if (video) {
+          video.volume = next / 100;
+        }
+      },
+      { passive: false }
+    );
   }
 
   function expandDescription() {
@@ -320,6 +386,7 @@
     moveLogo();
     cleanTopbar();
     bindLogoMenu();
+    bindVideoWheel();
     expandDescription();
   }
 
