@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.34
+// @version      2.0.35
 // @description  YouTube logo menu, navigation chips, watch wheel volume/speed, watch header and comment cleanup
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -253,7 +253,10 @@
             )
           );
           if (video) video.playbackRate = next;
-          if (next <= 2 && typeof player.setPlaybackRate === 'function') {
+          if (
+            (!video || next <= 2) &&
+            typeof player.setPlaybackRate === 'function'
+          ) {
             player.setPlaybackRate(next);
           }
           showWheelToast(player, `Speed ${String(Number(next.toFixed(2)))}×`);
