@@ -21,6 +21,7 @@ Then restart LibreWolf. The script updates `chrome/sine-mods/mods.json`; Sine sh
 the mods under **Settings → Sine Mods**. Enable **Allow unsafe JS** in Sine
 settings for the Infoboard widget (`sine.allow-unsafe-js`).
 
-The LibreWolf mod currently duplicates the legacy `chrome/userChrome.css` and
-`chrome/userContent.css`; those files are kept until the Sine version has been
-verified, then they can be renamed away and the legacy stylesheet pref disabled.
+The legacy `chrome/userChrome.css` / `chrome/userContent.css` are no longer
+active: the files were moved out of `chrome/` and
+`toolkit.legacyUserProfileCustomizations.stylesheets` is false. The
+`librewolf` Sine mod is now the only chrome/content style source.
