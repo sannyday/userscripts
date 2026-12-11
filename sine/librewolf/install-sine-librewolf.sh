@@ -69,10 +69,10 @@ PY
   exit 0
 fi
 
-# Profile engine + utils
+# Profile engine + utils (extracted assets, no zip at runtime)
 mkdir -p "$PROFILE/chrome"
-unzip -oq "$ROOT/assets/profile.zip" -d "$PROFILE/chrome"
-unzip -oq "$ROOT/assets/engine.zip" -d "$PROFILE/chrome"
+cp -a "$ROOT/assets/profile/utils" "$PROFILE/chrome/"
+cp -a "$ROOT/assets/engine/JS" "$PROFILE/chrome/"
 chown -R "$OWNER" "$PROFILE/chrome/JS" "$PROFILE/chrome/utils"
 echo "Profile: Sine engine + utils installed"
 
@@ -99,7 +99,7 @@ PREF
 if ! grep -qF "$marker" "$app_cfg"; then
   {
     printf '\n%s\n' "$marker"
-    unzip -p "$ROOT/assets/program.zip" config.js
+    cat "$ROOT/assets/program/config.js"
   } >> "$app_cfg"
   echo "App: bootloader appended to $app_cfg"
 else
