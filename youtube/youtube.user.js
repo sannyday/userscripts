@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.31
+// @version      2.0.32
 // @description  YouTube logo menu, navigation chips, watch wheel volume/speed, watch header and comment cleanup
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -608,13 +608,14 @@
       flex: 0 0 auto !important;
       width: 32px !important;
       height: 32px !important;
-      background: #26233a !important;
+      background: transparent !important;
     }
 
     #beautify-watch-avatar img,
     #beautify-watch-avatar yt-img-shadow,
     #beautify-watch-avatar yt-img-shadow img {
       display: block !important;
+      background: transparent !important;
       width: 32px !important;
       height: 32px !important;
       border-radius: 0 !important;
