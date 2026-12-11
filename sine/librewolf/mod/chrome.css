@@ -341,58 +341,7 @@
   color: #ea9a97 !important;
 }
 
-/* 3+4. mirror the row instead of reordering items, so flex sizing still
- * truncates the label properly: [ close ] [ label ] [ favicon ] */
-#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab .tab-content {
-  flex-direction: row-reverse;
-}
-
-/* Firefox sets `contain: inline-size` on vertical labels for perf; with the
- * mirrored row that collapses the label to zero width, so the title paints
- * over the favicon instead of being ellipsised. */
-#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab .tab-label-container {
-  contain: none !important;
-  flex: 1 1 0% !important;
-  min-width: 0 !important;
-  overflow: hidden !important;
-}
-
-#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab .tab-icon-stack {
-  width: 18px;
-  height: 18px;
-  /* inset from the rounded right edge so the favicon is not clipped */
-  margin-inline: 8px 6px;
-}
-
-#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab .tab-icon-image {
-  width: 18px;
-  height: 18px;
-}
-
-/* the inner <label> is an inline box: it overflows its container and paints
- * under the favicon unless it is made a clipped block */
-#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab .tab-label {
-  display: block;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* 4. close button on the left, always visible, rose and plus-sized */
-#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab .tab-close-button {
-  visibility: visible !important;
-  opacity: 1 !important;
-  width: 20px;
-  height: 20px;
-  padding: 2px;
-  margin-inline: 0 6px !important;
-  fill: #ea9a97 !important;
-  color: #ea9a97 !important;
-  fill-opacity: 1 !important;
-  background-color: transparent !important;
-  outline: none !important;
-  box-shadow: none !important;
-}
+/* Close-left ordering lives in the separate Close Left mod. */
 
 /* ── Sidebery: drop the Firefox sidebar chrome ───────────────────────
  * Sidebery is the panel content; its own top bar is left alone. The

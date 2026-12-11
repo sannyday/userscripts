@@ -44,3 +44,44 @@
   opacity: 1 !important;
 }
 
+/* LibreWolf vertical tabs: keep the close-left layout's icon/label/close
+ * sizing in this mod, so disabling Close Left restores Firefox defaults. */
+#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab .tab-label-container {
+  contain: none !important;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab .tab-icon-stack {
+  width: 18px;
+  height: 18px;
+  margin-inline: 8px 6px;
+}
+
+#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab .tab-icon-image {
+  width: 18px;
+  height: 18px;
+}
+
+#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab .tab-label {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab .tab-close-button {
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+  margin-inline: 0 6px !important;
+  fill: #ea9a97 !important;
+  color: #ea9a97 !important;
+  fill-opacity: 1 !important;
+  background-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
