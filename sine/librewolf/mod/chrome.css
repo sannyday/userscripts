@@ -375,3 +375,18 @@
 #browser:has(#sidebar-box:not([hidden="true"])) #sidebar-launcher-splitter {
   display: none !important;
 }
+
+/* Normal vertical tab row: favicon left, label, close right. The Close Left
+ * mod uses the same properties with higher specificity when enabled. */
+.tabbrowser-tab .tab-content {
+  flex-direction: row !important;
+}
+.tabbrowser-tab .tab-content > .tab-icon-stack {
+  order: 0 !important;
+}
+.tabbrowser-tab .tab-content > .tab-label-container {
+  order: 1 !important;
+}
+.tabbrowser-tab .tab-content > .tab-close-button {
+  order: 4 !important;
+}
