@@ -6,12 +6,13 @@
 # sandbox. A normal LibreWolf update replaces /app, so run this again after
 # every update. Profile assets live in the profile and are not lost.
 #
-# Usage:
-#   sudo ./install-sine-librewolf.sh
-#   sudo ./install-sine-librewolf.sh --profile-only   # no /app write
-#   sudo ./install-sine-librewolf.sh --restore        # remove app changes
+# Usage (run as your normal user):
+#   sudo ./change-owner-librewolf.sh   # once per LibreWolf update
+#   ./install-sine-librewolf.sh
+#   ./install-sine-librewolf.sh --profile-only   # no /app write
+#   ./install-sine-librewolf.sh --restore        # remove app changes
 #
-# Run from this directory. LW_PROFILE can override the detected profile.
+# LW_PROFILE can override the detected profile.
 set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -22,20 +23,12 @@ MODE="install"
 APP_ID="io.gitlab.librewolf-community"
 APP_DIR="/var/lib/flatpak/app/$APP_ID"
 
-if [[ "$MODE" != "profile-only" && "$(id -u)" -ne 0 ]]; then
-  echo "Run with sudo: sudo $0" >&2
-  exit 2
-fi
-
 if [[ -n "${LW_PROFILE:-}" ]]; then
   PROFILE="$LW_PROFILE"
-elif [[ -n "${SUDO_USER:-}" && "$SUDO_USER" != root ]]; then
-  PROFILE="$(getent passwd "$SUDO_USER" | cut -d: -f6)/.var/app/$APP_ID/.librewolf/day"
 else
   PROFILE="$HOME/.var/app/$APP_ID/.librewolf/day"
 fi
 [[ -d "$PROFILE" ]] || { echo "Profile not found: $PROFILE" >&2; exit 2; }
-OWNER="$(stat -c %u:%g "$PROFILE")"
 
 if pgrep -x librewolf >/dev/null 2>&1; then
   echo "Close LibreWolf before installing Sine." >&2
@@ -49,7 +42,13 @@ if [[ "$MODE" != "profile-only" ]]; then
   LOC="$(flatpak info --show-location "$APP_ID" 2>/dev/null || true)"
   [[ -n "$LOC" ]] || { echo "Cannot locate $APP_ID" >&2; exit 2; }
   app_cfg="$LOC/files/lib/librewolf/librewolf.cfg"
+  pref_dir="$LOC/files/lib/librewolf/defaults/pref"
   [[ -f "$app_cfg" ]] || { echo "Missing $app_cfg" >&2; exit 2; }
+  if [[ ! -w "$app_cfg" || ! -w "$pref_dir" ]]; then
+    echo "App files are not writable by $(id -un)." >&2
+    echo "Run: sudo $ROOT/change-owner-librewolf.sh" >&2
+    exit 2
+  fi
 fi
 
 if [[ "$MODE" == "restore" ]]; then
@@ -73,7 +72,6 @@ fi
 mkdir -p "$PROFILE/chrome"
 cp -a "$ROOT/assets/profile/utils" "$PROFILE/chrome/"
 cp -a "$ROOT/assets/engine/JS" "$PROFILE/chrome/"
-chown -R "$OWNER" "$PROFILE/chrome/JS" "$PROFILE/chrome/utils"
 echo "Profile: Sine engine + utils installed"
 
 if [[ "$MODE" == "profile-only" ]]; then
@@ -86,7 +84,6 @@ backup="$PROFILE/sine-app-backup-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$backup"
 cp -a "$app_cfg" "$backup/librewolf.cfg"
 [[ -f "$LOC/files/lib/librewolf/defaults/pref/sine-prefs.js" ]] && cp -a "$LOC/files/lib/librewolf/defaults/pref/sine-prefs.js" "$backup/sine-prefs.js"
-chown -R "$OWNER" "$backup"
 
 # Bootloader defaults must be read before librewolf.cfg.
 mkdir -p "$LOC/files/lib/librewolf/defaults/pref"
