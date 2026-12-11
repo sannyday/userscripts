@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<main id="board">
+  <header class="hero">
+    <div class="hero-main"><span id="time">--:--</span><span id="seconds">--</span></div>
+    <div id="date" class="muted"></div>
+  </header>
+  <section id="clocks" class="clocks"></section>
+  <section class="split">
+    <div class="card">
+      <ul id="crypto"></ul>
+    </div>
+    <div class="card">
+      <ul id="fx"></ul>
+    </div>
+  </section>
+  <section id="weather" class="weather"></section>
+  <footer id="status" class="status">loading…</footer>
+</main>
+<script src="dashboard.js"></script>
+</body>
+</html>

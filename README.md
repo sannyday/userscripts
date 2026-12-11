@@ -9,3 +9,7 @@ metadata for automatic updates. This repository is the only source of truth.
 - `youtube/youtube.user.js` — logo menu, home navigation chips, topbar cleanup, description expansion and comments on the right
 
 Future sites get their own folder, e.g. `reddit/`, `github/`.
+
+## Zen Browser
+
+- [zen/](zen/) — Zen mods (Close Left, Rosé Pine, Square Interface, Infoboard) and the Infoboard WebExtension, with agent-focused profile notes.

@@ -1,0 +1,86 @@
+/* ── 4. Rosé Pine chrome — Space only ──────────────────────────────
+ * Scoped to the default Space's uuid; the librewolf space keeps its own
+ * theme colour and Zen's normal background.
+ */
+
+:root:has(#tabbrowser-tabs .tabbrowser-tab[selected][zen-workspace-id="{7d75883c-3eba-430c-96a8-97bf2f86097f}"]) {
+  & .tabbrowser-tab .tab-background {
+    background-color: #1f1d2e !important;
+    background-image: none !important;
+    border: 1px solid transparent !important;
+  }
+
+  & .tabbrowser-tab:hover .tab-background {
+    background-color: #26233a !important;
+  }
+
+  & .tabbrowser-tab:is([selected], [multiselected]) .tab-background {
+    background-color: #2a273f !important;
+    background-image: none !important;
+    border-color: #ea9a97 !important;
+  }
+
+  & .tabbrowser-tab .tab-label {
+    color: #e0def4 !important;
+  }
+
+  & .tabbrowser-tab:is([selected], [multiselected]) .tab-label {
+    color: #ea9a97 !important;
+  }
+
+  & #urlbar .urlbar-background {
+    background-color: #1f1d2e !important;
+    border: 1px solid #26233a !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  & #urlbar:is([focused], [open]) .urlbar-background {
+    border-color: #ea9a97 !important;
+  }
+
+  & #urlbar-input,
+  & #urlbar-input::placeholder {
+    color: #e0def4 !important;
+  }
+
+  & .urlbar-input-container {
+    border-radius: 0 !important;
+  }
+
+  /* Menus: right-click and the application menu. */
+  & menupopup,
+  & panel {
+    --zen-primary-color: #ea9a97 !important;
+    --color-accent-primary: #ea9a97 !important;
+    --button-background-color-hover: #26233a !important;
+    --button-background-color-active: #2a273f !important;
+    --focus-outline-color: #ea9a97 !important;
+    --arrowpanel-background: #1f1d2e !important;
+    --panel-background-color: #1f1d2e !important;
+    --panel-background: #1f1d2e !important;
+    --arrowpanel-color: #e0def4 !important;
+    --panel-color: #e0def4 !important;
+    --panel-border-color: #26233a !important;
+    --panel-separator-color: #26233a !important;
+    --panel-item-hover-bgcolor: #26233a !important;
+    --panel-item-active-bgcolor: #2a273f !important;
+    color: #e0def4 !important;
+  }
+
+  & :is(menuitem, menu, .subviewbutton) {
+    color: #e0def4 !important;
+    transition: none !important;
+  }
+
+  & :is(menuitem, menu)[_moz-menuactive="true"] {
+    background-color: #26233a !important;
+    color: #ea9a97 !important;
+  }
+
+  & :is(menuitem, menu, .subviewbutton):hover,
+  & :is(menuitem, menu, .subviewbutton)[open] {
+    background-color: #26233a !important;
+    color: #ea9a97 !important;
+  }
+}
