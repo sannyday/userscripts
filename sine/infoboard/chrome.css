@@ -1,0 +1,69 @@
+/* Infoboard — Zen mod.
+ * Docks the Infoboard extension sidebar above the media controls and
+ * reserves room so it doesn't cover the tab list.
+ */
+
+/* The extension panel lives outside the tab sidebar DOM, so pin it to the
+ * real sidebar width (Zen sets --zen-sidebar-width on #navigator-toolbox). */
+#zen-tabs-wrapper {
+  anchor-name: --zen-sidebar;
+}
+
+#sidebar-box[sidebarcommand="infoboard_local-sidebar-action"] {
+  position: fixed !important;
+  inset: auto 0 auto auto !important;
+  bottom: 5rem !important;
+  width: var(--zen-sidebar-width, 284px) !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: min(30vh, 260px) !important;
+  max-height: 30vh !important;
+  z-index: 40 !important;
+  border: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border-color: color-mix(in srgb, #e0def4 14%, transparent) !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+
+@supports (width: anchor-size(--x width)) {
+  #sidebar-box[sidebarcommand="infoboard_local-sidebar-action"] {
+    position-anchor: --zen-sidebar !important;
+    left: anchor(--zen-sidebar left) !important;
+    right: auto !important;
+    width: anchor-size(--zen-sidebar width, var(--zen-sidebar-width, 284px)) !important;
+  }
+}
+
+#sidebar-box[sidebarcommand="infoboard_local-sidebar-action"] > #sidebar-header {
+  display: none !important;
+}
+
+#sidebar-box[sidebarcommand="infoboard_local-sidebar-action"] #sidebar {
+  height: 100% !important;
+  width: 100% !important;
+  background: transparent !important;
+}
+
+#sidebar-box[sidebarcommand="infoboard_local-sidebar-action"] + #sidebar-splitter {
+  display: none !important;
+}
+
+/* No room for the board when the sidebar is compact. */
+:root:not([zen-sidebar-expanded="true"]) #sidebar-box[sidebarcommand="infoboard_local-sidebar-action"],
+:root[zen-compact-mode="true"] #sidebar-box[sidebarcommand="infoboard_local-sidebar-action"],
+:root:has(zen-library[open]) #sidebar-box[sidebarcommand="infoboard_local-sidebar-action"] {
+  display: none !important;
+}
+
+:root:has(#sidebar-box[sidebarcommand="infoboard_local-sidebar-action"]:not([hidden="true"])) #zen-tabs-wrapper {
+  padding-bottom: calc(min(30vh, 260px) + 5rem) !important;
+}
+
+:root:not([zen-sidebar-expanded="true"]) #zen-tabs-wrapper,
+:root[zen-compact-mode="true"] #zen-tabs-wrapper,
+:root:has(zen-library[open]) #zen-tabs-wrapper {
+  padding-bottom: 0 !important;
+}

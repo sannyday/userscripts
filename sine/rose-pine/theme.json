@@ -1,0 +1,10 @@
+{
+  "id": "rose-pine",
+  "name": "Rosé Pine",
+  "description": "Rosé Pine chrome for the Space workspace",
+  "version": "1.0.0",
+  "author": "local",
+  "style": {
+    "chrome": "chrome.css"
+  }
+}

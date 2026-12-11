@@ -1,0 +1,10 @@
+{
+  "id": "square-interface",
+  "name": "Square Interface",
+  "description": "Squared corners and tab row layout for Zen",
+  "version": "1.0.0",
+  "author": "local",
+  "style": {
+    "chrome": "chrome.css"
+  }
+}

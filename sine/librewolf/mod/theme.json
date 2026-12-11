@@ -1,0 +1,8 @@
+{
+  "id": "librewolf",
+  "name": "LibreWolf UI",
+  "description": "LibreWolf-specific userChrome and userContent (Rosé Pine chrome, icon tinting, toolbar/URL bar styling).",
+  "version": "1.0.0",
+  "author": "day",
+  "style": {"chrome": "chrome.css", "content": "content.css"}
+}

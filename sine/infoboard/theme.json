@@ -1,0 +1,10 @@
+{
+  "id": "infoboard",
+  "name": "Infoboard",
+  "description": "Infoboard CSS/extension asset (Sine JS widget pending)",
+  "version": "1.0.0",
+  "author": "local",
+  "style": {
+    "chrome": "chrome.css"
+  }
+}

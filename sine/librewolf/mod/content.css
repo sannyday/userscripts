@@ -1,0 +1,191 @@
+/*
+ * Sidebery — Rosé Pine rows matching the native vertical tabs:
+ *   background #1f1d2e, hover #26233a, active #2a273f + 1px rose,
+ *   square corners, close button on the left, favicon on the right.
+ *
+ * Sidebery is an extension document, so userChrome.css cannot reach it;
+ * this file is applied to content documents instead. The UUID is the
+ * Sidebery instance in this profile — update it if Sidebery is reinstalled
+ * (about:debugging or extensions.webextensions.uuids in prefs.js).
+ */
+
+@-moz-document url-prefix("moz-extension://2b3eec23-e727-4517-8b5c-f1fe3f814cef/") {
+  #root {
+    --frame-bg: #191724 !important;
+    --frame-fg: #e0def4 !important;
+    --toolbar-bg: #191724 !important;
+    --toolbar-fg: #e0def4 !important;
+
+    --tabs-normal-bg: #1f1d2e !important;
+    --tabs-normal-fg: #ea9a97 !important;
+    --tabs-activated-bg: #2a273f !important;
+    --tabs-activated-fg: #ea9a97 !important;
+    --tabs-activated-shadow: inset 0 0 0 1px #ea9a97 !important;
+
+    --frame-el-shadow: none !important;
+    --frame-el-overlay-hover-bg: transparent !important;
+    --frame-el-overlay-clicked-bg: transparent !important;
+    --frame-el-overlay-selected-bg: transparent !important;
+    --frame-el-overlay-selected-border: #ea9a97 !important;
+
+    --tabs-border-radius: 0 !important;
+    --general-border-radius: 0 !important;
+    --tabs-margin: 0 !important;
+    --tabs-padding: 4.4px !important;
+    --tabs-title-padding-top: 4.4px !important;
+    --tabs-title-padding-bottom: 4.4px !important;
+    --tabs-title-line-height: 19.8px !important;
+    --tabs-pinned-width: 60px !important;
+    --tabs-pinned-height: 60px !important;
+    --tabs-font: 13.2px var(--general-font-family) !important;
+    --tabs-close-btn-margin: 4px !important;
+    --tabs-indent-line-color: #26233a !important;
+    --tabs-color-layer-opacity: 0 !important;
+    --tabs-activated-color-layer-opacity: 0 !important;
+  }
+
+  /* Rows sit flush: no gaps, no rounded corners. */
+  .Tab {
+    padding-bottom: 0 !important;
+  }
+  .Tab .body {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .Tab:hover > .body {
+    background-color: #26233a !important;
+  }
+  .Tab[data-active="true"] > .body {
+    background-color: #2a273f !important;
+    background-image: linear-gradient(180deg, #2a273f 0%, #26233a 100%) !important;
+    box-shadow: inset 0 0 0 1px #ea9a97 !important;
+  }
+
+  /* Close button: left edge, always visible, 20x20 on a 34px row. */
+  .Tab .close {
+    left: var(--tabs-close-btn-margin) !important;
+    right: auto !important;
+    top: calc(50% - 10px) !important;
+    width: 20px !important;
+    height: 20px !important;
+    max-width: none !important;
+    aspect-ratio: auto !important;
+    opacity: 1 !important;
+    border-radius: 0 !important;
+  }
+  .Tab .close:hover {
+    background-color: #26233a !important;
+  }
+  .Tab .close-icon {
+    top: calc(50% - 8px) !important;
+    left: calc(50% - 8px) !important;
+    width: 16px !important;
+    height: 16px !important;
+    fill: #ea9a97 !important;
+    opacity: 1 !important;
+  }
+  .Tab[data-pin="true"] .close {
+    display: none !important;
+  }
+
+  /* Favicon: right edge, 18px like the native rows. */
+  .Tab[data-pin="false"] .fav {
+    left: auto !important;
+    right: var(--tabs-fav-margin) !important;
+    width: 18px !important;
+    height: 18px !important;
+    margin: var(--tabs-fav-margin) 0 !important;
+  }
+  .Tab[data-pin="false"] .fav-icon {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  /* Audio button sits just left of the favicon. */
+  .Tab[data-pin="false"] .audio {
+    left: auto !important;
+    right: calc(18px + var(--tabs-fav-margin) * 2 + 2px) !important;
+    margin-left: 0 !important;
+  }
+
+  /* Title fills the middle: close on the left, favicon on the right. */
+  .Tab .t-box {
+    padding-right: 0 !important;
+    mask-image: none !important;
+  }
+  .Tab .title {
+    text-indent: 0 !important;
+    text-overflow: ellipsis !important;
+    padding-left: calc(20px + var(--tabs-close-btn-margin) * 2) !important;
+    padding-right: calc(18px + var(--tabs-fav-margin) * 2) !important;
+  }
+  .Tab[data-audible="true"] .title,
+  .Tab[data-muted="true"] .title,
+  .Tab[data-paused="true"] .title {
+    padding-right: calc(36px + var(--tabs-fav-margin) * 2) !important;
+  }
+
+  /* Pinned tabs: 2x tiles, each taking an equal share of the row. */
+  #root[data-pinned-tabs-position="top"]:not([data-pinned-tabs-list="true"]) .PinnedTabsBar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    grid-gap: 0 !important;
+    gap: 0 !important;
+    padding: 0 !important;
+  }
+  #root[data-pinned-tabs-position="top"]:not([data-pinned-tabs-list="true"]) .PinnedTabsBar > .tab-wrapper {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+  }
+  #root[data-pinned-tabs-position="top"]:not([data-pinned-tabs-list="true"]) .PinnedTabsBar > .tab-wrapper > .Tab[data-pin="true"] {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 60px !important;
+  }
+  #root[data-pinned-tabs-position="top"]:not([data-pinned-tabs-list="true"]) .PinnedTabsBar > .tab-wrapper > .Tab[data-pin="true"] .fav {
+    width: 32px !important;
+    height: 32px !important;
+    top: calc(50% - 16px) !important;
+    left: calc(50% - 16px) !important;
+  }
+  #root[data-pinned-tabs-position="top"]:not([data-pinned-tabs-list="true"]) .PinnedTabsBar > .tab-wrapper > .Tab[data-pin="true"] .fav-icon {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  /* Sidebery interface icons: same rose idle, gold flare on hover as the
+     browser chrome (three bottom, two top, new-tab button). */
+  .NavigationBar .nav-item[data-class="btn"] .icon {
+    --nav-btn-fg: #ea9a97 !important;
+    --color: #ea9a97 !important;
+  }
+  .Sidebar .tool-btn > svg {
+    --frame-fg: #ea9a97 !important;
+    opacity: 1 !important;
+  }
+  .TabsPanel .new-tab-btn > svg {
+    --color: #ea9a97 !important;
+    --frame-fg: #ea9a97 !important;
+    opacity: 1 !important;
+  }
+  .NavigationBar .nav-item[data-class="btn"]:hover .icon,
+  .Sidebar .tool-btn:hover > svg,
+  .TabsPanel .new-tab-btn:hover > svg {
+    transform-origin: center;
+    animation: sb-icon-flare 800ms cubic-bezier(0.25, 1, 0.42, 1) both;
+  }
+
+  /* Fallback inline preview (pages where the in-page popup is unavailable). */
+  .tab-preview .preview-body {
+    max-height: 55vh !important;
+  }
+}
+
+@keyframes sb-icon-flare {
+  0%   { fill: #ea9a97; transform: scale(1);    filter: drop-shadow(0 0 0 transparent); }
+  25%  { fill: #f6c177; transform: scale(1.18); filter: drop-shadow(0 0 3px rgba(246, 193, 119, .95)); }
+  100% { fill: #ea9a97; transform: scale(1);    filter: drop-shadow(0 0 1px rgba(234, 154, 151, .55)); }
+}

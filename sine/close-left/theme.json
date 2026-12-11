@@ -1,0 +1,10 @@
+{
+  "id": "close-left",
+  "name": "Close Left",
+  "description": "Close button left, favicon right, tabs above the inline New Tab row",
+  "version": "1.0.0",
+  "author": "local",
+  "style": {
+    "chrome": "chrome.css"
+  }
+}

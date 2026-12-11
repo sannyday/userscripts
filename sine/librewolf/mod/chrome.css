@@ -1,0 +1,428 @@
+/*
+ * Rosé Pine — toolbar icons: one colour (#EA9A97), one hover flare.
+ *
+ * Palette: base #191724  surface #1f1d2e  text #e0def4
+ *          rose #EA9A97  gold #F6C177  iris #C4A7E7
+ */
+
+:root {
+  /* extension tint: bright pixels land on #EA9A97 (peak #E99D96) */
+  --rp-icon-idle: grayscale(1) contrast(0.30) sepia(1) saturate(2.0)
+                  hue-rotate(315deg) brightness(0.91);
+  /* open extension panel: same treatment for gold #F6C177 */
+  --rp-icon-open: grayscale(1) contrast(0.35) sepia(1) saturate(1.8)
+                  hue-rotate(355deg) brightness(0.97);
+}
+
+/* ── standard toolbar icons: flat #EA9A97 ─────────────────────────── */
+:is(#nav-bar, #TabsToolbar) toolbarbutton:not([disabled="true"]):not(.webextension-browser-action):not(#unified-extensions-button) .toolbarbutton-icon,
+:is(#nav-bar, #TabsToolbar) #downloads-indicator-icon,
+#sidebar-switcher-target #sidebar-icon,
+#sidebar-close {
+  fill: #ea9a97;
+}
+
+/* ── extension icons: tinted to the same #EA9A97 ──────────────────── */
+.webextension-browser-action .toolbarbutton-icon,
+.unified-extensions-item-icon,
+#unified-extensions-button > .toolbarbutton-icon {
+  filter: var(--rp-icon-idle);
+}
+
+.webextension-browser-action[open] .toolbarbutton-icon {
+  filter: var(--rp-icon-open);
+}
+
+/* ── hover flare: gold flash, settles back to rose ────────────────── */
+@keyframes rp-icon-flare {
+  0%   { fill: #ea9a97; transform: scale(1);    filter: drop-shadow(0 0 0 transparent); }
+  25%  { fill: #f6c177; transform: scale(1.18); filter: drop-shadow(0 0 3px rgba(246,193,119,.95)); }
+  100% { fill: #ea9a97; transform: scale(1);    filter: drop-shadow(0 0 1px rgba(234,154,151,.55)); }
+}
+
+@keyframes rp-tint-flare {
+  0%   { transform: scale(1);    filter: var(--rp-icon-idle); }
+  25%  { transform: scale(1.18); filter: var(--rp-icon-idle) drop-shadow(0 0 3px rgba(246,193,119,.95)); }
+  100% { transform: scale(1);    filter: var(--rp-icon-idle) drop-shadow(0 0 1px rgba(234,154,151,.55)); }
+}
+
+:is(#nav-bar, #TabsToolbar) toolbarbutton:not([disabled="true"]):not(.webextension-browser-action):not(#unified-extensions-button):hover .toolbarbutton-icon,
+:is(#nav-bar, #TabsToolbar) #downloads-button:hover #downloads-indicator-icon,
+:is(#tabs-newtab-button, #new-tab-button, #vertical-tabs-newtab-button):not([disabled="true"]):hover,
+#sidebar-switcher-target:not([disabled="true"]):hover #sidebar-icon,
+#sidebar-close:not([disabled="true"]):hover {
+  transform-origin: center;
+  animation: rp-icon-flare 800ms cubic-bezier(0.25, 1, 0.42, 1) both;
+}
+
+.webextension-browser-action:not([disabled="true"]):hover .toolbarbutton-icon,
+.unified-extensions-item:hover .unified-extensions-item-icon,
+#unified-extensions-button:hover > .toolbarbutton-icon {
+  transform-origin: center;
+  animation: rp-tint-flare 800ms cubic-bezier(0.25, 1, 0.42, 1) both;
+}
+
+/* fire button: unified flare instead of its flame sprite */
+#fire-button > .toolbarbutton-animatable-box {
+  display: none !important;
+}
+
+/* sidebar launcher lives in a shadow root: colour only, no animation */
+#sidebar-container {
+  --button-icon-fill: #ea9a97;
+}
+
+/* ── extension icons replaced with standard (Nova) theme SVGs ──── */
+#sponsorblocker_ajay_app-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/forward.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#_3c6bf0cc-3ae2-42fb-9993-0d33104fdcaf_-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/device-tv.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#_9f64c098-f00c-49b0-922f-9d43a9c2278e_-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/customize.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#_e9090647-32ff-48e4-9c3c-1361e8fd270e_-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/reader-mode.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#firefoxcolor_mozilla_com-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/customize.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#magnolia_12_34-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/open.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#customscrollbars_computerwhiz-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/sort.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#juraj_masiar_gmail_com_scrollanywhere-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/grid-sparkle.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#_bb96c9a1-49b4-42eb-a69e-868db9a70696_-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/split-view-left-16.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#pagesidebar_stefanvd_net-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/sidebar-expanded.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#allistergrange_gmail_com-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/new-tab.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#_1c5e4c6f-5530-49a3-b216-31ce7d744db0_-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/save.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#addon_darkreader_org-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/contrast.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#ublock0_raymondhill_net-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/tracking-protection.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#_7a7a4a92-a2a0-41d1-9fd7-1e92480d612d_-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/edit-paste.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#enhancerforyoutube_maximerf_addons_mozilla_org-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/lightning-bolt.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#jid1-zadieub7xozojw_jetpack-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/fingerprint.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#foxyproxy_eric_h_jung-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/send-tab.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#newtaboverride_agenedia_com-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/topsites.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#tridactyl_vim_cmcaine_co_uk-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/tabs.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#offline-qr-code_rugk_github_io-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/share.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+#_62391615-4d17-4257-919b-369c26a4e628_-browser-action .toolbarbutton-icon {
+  list-style-image: url("chrome://browser/skin/device-phone.svg") !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: #ea9a97;
+  filter: none;
+}
+
+#sponsorblocker_ajay_app-browser-action:hover .toolbarbutton-icon,
+#_3c6bf0cc-3ae2-42fb-9993-0d33104fdcaf_-browser-action:hover .toolbarbutton-icon,
+#_9f64c098-f00c-49b0-922f-9d43a9c2278e_-browser-action:hover .toolbarbutton-icon,
+#_e9090647-32ff-48e4-9c3c-1361e8fd270e_-browser-action:hover .toolbarbutton-icon,
+#firefoxcolor_mozilla_com-browser-action:hover .toolbarbutton-icon,
+#magnolia_12_34-browser-action:hover .toolbarbutton-icon,
+#customscrollbars_computerwhiz-browser-action:hover .toolbarbutton-icon,
+#juraj_masiar_gmail_com_scrollanywhere-browser-action:hover .toolbarbutton-icon,
+#_bb96c9a1-49b4-42eb-a69e-868db9a70696_-browser-action:hover .toolbarbutton-icon,
+#pagesidebar_stefanvd_net-browser-action:hover .toolbarbutton-icon,
+#allistergrange_gmail_com-browser-action:hover .toolbarbutton-icon,
+#_1c5e4c6f-5530-49a3-b216-31ce7d744db0_-browser-action:hover .toolbarbutton-icon,
+#addon_darkreader_org-browser-action:hover .toolbarbutton-icon,
+#ublock0_raymondhill_net-browser-action:hover .toolbarbutton-icon,
+#_7a7a4a92-a2a0-41d1-9fd7-1e92480d612d_-browser-action:hover .toolbarbutton-icon,
+#enhancerforyoutube_maximerf_addons_mozilla_org-browser-action:hover .toolbarbutton-icon,
+#jid1-zadieub7xozojw_jetpack-browser-action:hover .toolbarbutton-icon,
+#foxyproxy_eric_h_jung-browser-action:hover .toolbarbutton-icon,
+#newtaboverride_agenedia_com-browser-action:hover .toolbarbutton-icon,
+#tridactyl_vim_cmcaine_co_uk-browser-action:hover .toolbarbutton-icon,
+#offline-qr-code_rugk_github_io-browser-action:hover .toolbarbutton-icon,
+#_62391615-4d17-4257-919b-369c26a4e628_-browser-action:hover .toolbarbutton-icon {
+  transform-origin: center;
+  animation: rp-icon-flare 800ms cubic-bezier(0.25, 1, 0.42, 1) both;
+  filter: none;
+}
+
+/* ── URL bar: text + glyphs in #EA9A97 ───────────────────────────── */
+#urlbar-input,
+#searchbar input,
+#identity-box,
+#tracking-protection-icon-container,
+#page-action-buttons,
+#urlbar-go-button,
+#urlbar-zoom-button,
+#urlbar-searchmode-switcher,
+.urlbar-page-action {
+  color: #ea9a97 !important;
+}
+
+#star-button,
+#star-button[starred],
+#identity-icon,
+#tracking-protection-icon,
+#reader-mode-button {
+  fill: #ea9a97 !important;
+}
+
+#urlbar-input::placeholder {
+  color: #ea9a97 !important;
+  opacity: 1 !important;
+}
+
+/* the urlbar shields/identity icons are painted on nested image elements */
+#urlbar-input-container {
+  color: #ea9a97 !important;
+  --urlbar-icon-fill-opacity: 1;
+}
+
+#urlbar-input-container image,
+#urlbar-input-container .urlbar-icon,
+#tracking-protection-icon-box,
+#identity-icon-box {
+  fill: #ea9a97 !important;
+  fill-opacity: 1 !important;
+}
+
+/* blanket: every glyph in the URL bar input container */
+#urlbar-input-container,
+#urlbar-input-container *,
+#tracking-protection-icon-container,
+#tracking-protection-icon-container * {
+  fill: #ea9a97 !important;
+  color: #ea9a97 !important;
+  fill-opacity: 1 !important;
+}
+
+/* Nova "trust" shield at the left of the URL bar */
+#trust-icon-container,
+#trust-icon,
+#trust-icon * {
+  fill: #ea9a97 !important;
+  color: #ea9a97 !important;
+  fill-opacity: 1 !important;
+}
+
+#trust-label {
+  color: #ea9a97 !important;
+}
+
+/* ── vertical tabs: square rows, rose labels, icon right, close left ────
+ * Nova paints the selected tab with a multi-hue gradient border
+ * (`var(--tab-border-color-accent) border-box border-area`) and lets the
+ * sidebar gradient show through the translucent tab backgrounds, which reads
+ * as "waves". Everything here flattens that and regroups the row:
+ *   [ × close ]  [ label ]  [ favicon ]
+ */
+
+/* 0. opaque tab strip, so the page behind the translucent sidebar no longer
+ * shows through as "waves" between the rows */
+#vertical-tabs {
+  background-color: #191724 !important;
+  background-image: none !important;
+}
+
+/* 1. one background per state — no gradient bleed, no gradient border */
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab > .tab-stack > .tab-background {
+  background-color: #1f1d2e !important;
+  background-image: none !important;
+  /* square corners instead of Nova's rounded toolbarbutton radius */
+  border-radius: 0 !important;
+  border-color: transparent !important;
+  outline-color: transparent !important;
+  box-shadow: none !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected], [multiselected]) {
+  background-color: #26233a !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab > .tab-stack > .tab-background:is([selected], [multiselected]) {
+  background-color: #2a273f !important;
+  /* a single, quiet gradient instead of the rainbow border */
+  background-image: linear-gradient(180deg, #2a273f 0%, #26233a 100%) !important;
+  /* the active tab keeps its square shape but gets a rose outline */
+  border: 1px solid #ea9a97 !important;
+  border-radius: 0 !important;
+}
+
+/* 2. labels in the same rose as "+ New Tab" */
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab .tab-content,
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab .tab-label {
+  color: #ea9a97 !important;
+}
+
+/* 3+4. mirror the row instead of reordering items, so flex sizing still
+ * truncates the label properly: [ close ] [ label ] [ favicon ] */
+#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab .tab-content {
+  flex-direction: row-reverse;
+}
+
+/* Firefox sets `contain: inline-size` on vertical labels for perf; with the
+ * mirrored row that collapses the label to zero width, so the title paints
+ * over the favicon instead of being ellipsised. */
+#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab .tab-label-container {
+  contain: none !important;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab .tab-icon-stack {
+  width: 18px;
+  height: 18px;
+  /* inset from the rounded right edge so the favicon is not clipped */
+  margin-inline: 8px 6px;
+}
+
+#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab .tab-icon-image {
+  width: 18px;
+  height: 18px;
+}
+
+/* the inner <label> is an inline box: it overflows its container and paints
+ * under the favicon unless it is made a clipped block */
+#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab .tab-label {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 4. close button on the left, always visible, rose and plus-sized */
+#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab .tab-close-button {
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+  margin-inline: 0 6px !important;
+  fill: #ea9a97 !important;
+  color: #ea9a97 !important;
+  fill-opacity: 1 !important;
+  background-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* ── Sidebery: drop the Firefox sidebar chrome ───────────────────────
+ * Sidebery is the panel content; its own top bar is left alone. The
+ * header row with the panel title/close button is pure chrome.
+ */
+#sidebar-header,
+#sidebar-panel-header,
+#sidebar-close {
+  display: none !important;
+}
+
+#sidebar-box {
+  padding-block-end: 0 !important;
+  border-radius: 0 !important;
+  background-color: #191724 !important;
+}
+
+#sidebar {
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background-color: #191724 !important;
+}
+
+/* While a sidebar panel is open (Sidebery), hide the native vertical strip
+ * and its launcher so Sidebery is the only tab list. When Sidebery is
+ * closed, the native strip returns — use its Sidebery button to reopen, or
+ * Ctrl+E. To hide the native strip permanently, drop the :has() prefix.
+ */
+#browser:has(#sidebar-box:not([hidden="true"])) #sidebar-container,
+#browser:has(#sidebar-box:not([hidden="true"])) #sidebar-launcher-splitter {
+  display: none !important;
+}
