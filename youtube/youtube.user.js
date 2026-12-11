@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.30
+// @version      2.0.31
 // @description  YouTube logo menu, navigation chips, watch wheel volume/speed, watch header and comment cleanup
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -767,6 +767,7 @@
   let sortMode = 'top';
   let cachedAvatarSrc = '';
   let cachedAvatarSrcset = '';
+  let movedAvatar = null;
 
   function fillWatchLogo(logo) {
     if (logo.dataset.filled === '1') return;
@@ -777,6 +778,34 @@
     word.className = 'beautify-watch-logo-word';
     word.textContent = 'YouTube';
     logo.append(mark, word);
+  }
+
+  function moveAvatarTo(el, link) {
+    if (!el || !link) return;
+    if (!movedAvatar || movedAvatar.el !== el) {
+      if (el.parentElement !== link) {
+        movedAvatar = {
+          el,
+          parent: el.parentElement,
+          next: el.nextSibling,
+        };
+      } else {
+        movedAvatar = { el, parent: null, next: null };
+      }
+    }
+    if (link.firstElementChild !== el) link.replaceChildren(el);
+  }
+
+  function restoreMovedAvatar() {
+    if (!movedAvatar) return;
+    const { el, parent, next } = movedAvatar;
+    movedAvatar = null;
+    if (parent?.isConnected) {
+      parent.insertBefore(
+        el,
+        next?.parentElement === parent ? next : null
+      );
+    }
   }
 
   function ensureWatchHeader(target) {
@@ -840,8 +869,10 @@
     const finalAvatarSrcset = avatarSrcset || cachedAvatarSrcset;
 
     const shadowSource = avatarBtn?.querySelector('yt-img-shadow');
+    const movableAvatar =
+      shadowSource || avatarImg || movedAvatar?.el || null;
     let avatar = header.querySelector('#beautify-watch-avatar');
-    if (!avatar && (finalAvatarSrc || shadowSource)) {
+    if (!avatar && (movableAvatar || finalAvatarSrc)) {
       avatar = document.createElement('a');
       avatar.id = 'beautify-watch-avatar';
       avatar.href = '/feed/you';
@@ -851,32 +882,14 @@
     }
 
     if (avatar) {
-      if (!avatar.firstElementChild && (finalAvatarSrc || shadowSource)) {
-        if (finalAvatarSrc) {
-          const image = document.createElement('img');
-          image.alt = '';
-          image.src = finalAvatarSrc;
-          if (finalAvatarSrcset) image.srcset = finalAvatarSrcset;
-          avatar.appendChild(image);
-        } else {
-          const clone = shadowSource.cloneNode(true);
-          clone.removeAttribute('id');
-          avatar.appendChild(clone);
-        }
-      }
-
-      const clonedShadow = avatar.querySelector('yt-img-shadow');
-      if (clonedShadow && finalAvatarSrc) {
-        if (clonedShadow.getAttribute('src') !== finalAvatarSrc) {
-          clonedShadow.setAttribute('src', finalAvatarSrc);
-        }
-        if (finalAvatarSrcset) clonedShadow.setAttribute('srcset', finalAvatarSrcset);
-      }
-
-      const image = avatar.querySelector('img');
-      if (image && finalAvatarSrc && image.getAttribute('src') !== finalAvatarSrc) {
+      if (movableAvatar) {
+        moveAvatarTo(movableAvatar, avatar);
+      } else if (!avatar.firstElementChild && finalAvatarSrc) {
+        const image = document.createElement('img');
+        image.alt = '';
         image.src = finalAvatarSrc;
         if (finalAvatarSrcset) image.srcset = finalAvatarSrcset;
+        avatar.appendChild(image);
       }
     }
 
@@ -1126,7 +1139,15 @@
 
   function moveComments() {
     const watch = getWatch();
-    if (!watch) return;
+    const watchVisible =
+      watch &&
+      !watch.hasAttribute('hidden') &&
+      watch.getClientRects().length > 0;
+    if (!watchVisible) {
+      restoreMovedAvatar();
+      if (!watch) return;
+      return;
+    }
 
     const primary = watch.querySelector('#primary');
     const secondary = watch.querySelector('#secondary');
