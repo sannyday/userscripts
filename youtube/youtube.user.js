@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.32
+// @version      2.0.34
 // @description  YouTube logo menu, navigation chips, watch wheel volume/speed, watch header and comment cleanup
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -231,7 +231,7 @@
         const video =
           player.querySelector('video') ||
           document.querySelector('video.html5-main-video');
-        const rect = (video || player).getBoundingClientRect();
+        const rect = player.getBoundingClientRect();
         const inBottom =
           rect.height > 0 &&
           event.clientY >= rect.bottom - rect.height * 0.1;
@@ -241,10 +241,10 @@
         event.stopPropagation();
 
         if (speedWheel) {
-          const current =
-            typeof player.getPlaybackRate === 'function'
+          const current = video?.playbackRate ??
+            (typeof player.getPlaybackRate === 'function'
               ? Number(player.getPlaybackRate())
-              : video?.playbackRate ?? 1;
+              : 1);
           const next = Math.min(
             WHEEL_SPEED_MAX,
             Math.max(
@@ -252,10 +252,9 @@
               Math.round((current + direction * WHEEL_SPEED_STEP) * 100) / 100
             )
           );
-          if (typeof player.setPlaybackRate === 'function') {
+          if (video) video.playbackRate = next;
+          if (next <= 2 && typeof player.setPlaybackRate === 'function') {
             player.setPlaybackRate(next);
-          } else if (video) {
-            video.playbackRate = next;
           }
           showWheelToast(player, `Speed ${String(Number(next.toFixed(2)))}×`);
           return;
@@ -611,6 +610,28 @@
       background: transparent !important;
     }
 
+    #beautify-watch-avatar > ytd-topbar-menu-button-renderer,
+    #beautify-watch-avatar > #avatar-btn {
+      display: block !important;
+      width: 32px !important;
+      min-width: 32px !important;
+      height: 32px !important;
+      min-height: 32px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    #beautify-watch-avatar ytd-topbar-menu-button-renderer #button,
+    #beautify-watch-avatar #avatar-btn button {
+      display: block !important;
+      width: 32px !important;
+      min-width: 32px !important;
+      height: 32px !important;
+      min-height: 32px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
     #beautify-watch-avatar img,
     #beautify-watch-avatar yt-img-shadow,
     #beautify-watch-avatar yt-img-shadow img {
@@ -870,15 +891,14 @@
     const finalAvatarSrcset = avatarSrcset || cachedAvatarSrcset;
 
     const shadowSource = avatarBtn?.querySelector('yt-img-shadow');
+    const avatarControl =
+      avatarBtn?.closest('ytd-topbar-menu-button-renderer') || avatarBtn;
     const movableAvatar =
-      shadowSource || avatarImg || movedAvatar?.el || null;
+      avatarControl || shadowSource || avatarImg || movedAvatar?.el || null;
     let avatar = header.querySelector('#beautify-watch-avatar');
     if (!avatar && (movableAvatar || finalAvatarSrc)) {
-      avatar = document.createElement('a');
+      avatar = document.createElement('div');
       avatar.id = 'beautify-watch-avatar';
-      avatar.href = '/feed/you';
-      avatar.setAttribute('aria-label', 'Account');
-      avatar.setAttribute('tabindex', '0');
       header.appendChild(avatar);
     }
 
