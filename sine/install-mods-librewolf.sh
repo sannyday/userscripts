@@ -13,7 +13,7 @@ for dir in librewolf/mod close-left rose-pine square-interface infoboard; do
   [[ -f "$src/theme.json" ]] || continue
   id="$(jq -r .id "$src/theme.json")"
   mkdir -p "$MODS/$id"
-  cp -a "$src/theme.json" "$src"/*.css "$MODS/$id/"
+  find "$src" -maxdepth 1 -type f \( -name 'theme.json' -o -name '*.css' -o -name '*.uc.js' \) -exec cp -a {} "$MODS/$id/" \;
   echo "installed $id"
 done
 

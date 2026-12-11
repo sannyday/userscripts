@@ -8,7 +8,7 @@ Sine-format ports of the LibreWolf chrome and the Zen UI mods.
 | `close-left/` | Zen tab close-left / icon-right |
 | `rose-pine/` | Rosé Pine chrome (Space-scoped in the Zen version) |
 | `square-interface/` | Square chrome/content radii |
-| `infoboard/` | Infoboard CSS + extension source (Sine JS widget still pending) |
+| `infoboard/` | Cross-browser Infoboard Sine widget (LibreWolf + Zen); legacy extension source kept for reference |
 
 Install into the LibreWolf profile:
 
@@ -18,7 +18,8 @@ cd ~/git/userscripts/sine
 ```
 
 Then restart LibreWolf. The script updates `chrome/sine-mods/mods.json`; Sine shows
-the mods under **Settings → Sine Mods**.
+the mods under **Settings → Sine Mods**. Enable **Allow unsafe JS** in Sine
+settings for the Infoboard widget (`sine.allow-unsafe-js`).
 
 The LibreWolf mod currently duplicates the legacy `chrome/userChrome.css` and
 `chrome/userContent.css`; those files are kept until the Sine version has been

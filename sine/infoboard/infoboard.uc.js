@@ -1,0 +1,158 @@
+// Infoboard — Sine widget for LibreWolf and Zen.
+(() => {
+  "use strict";
+  if (window.__infoboardMounted) return;
+
+  const DOC = window.document;
+  const ZONES = [
+    ["New York", "America/New_York"],
+    ["Madrid", "Europe/Madrid"],
+    ["Berlin", "Europe/Berlin"],
+    ["Tbilisi", "Asia/Tbilisi"],
+    ["Bangkok", "Asia/Bangkok"],
+  ];
+  const COINS = [
+    ["BTC", "bitcoin"], ["ETH", "ethereum"], ["SOL", "solana"],
+    ["NEAR", "near"], ["GRAM", "the-open-network"],
+  ];
+  const WEATHER = [
+    ["Moscow", 55.7558, 37.6173],
+    ["Tver", 56.8587, 35.9176],
+  ];
+  const WMO = {
+    0: ["☀", "clear"], 1: ["🌤", "mostly clear"], 2: ["⛅", "partly cloudy"],
+    3: ["☁", "overcast"], 45: ["🌫", "fog"], 48: ["🌫", "rime fog"],
+    51: ["☔", "light drizzle"], 53: ["☔", "drizzle"], 55: ["☔", "heavy drizzle"],
+    61: ["☔", "light rain"], 63: ["☔", "rain"], 65: ["☔", "heavy rain"],
+    66: ["☔", "freezing rain"], 67: ["☔", "freezing rain"],
+    71: ["❄️", "light snow"], 73: ["❄️", "snow"], 75: ["❄️", "heavy snow"],
+    77: ["❄️", "snow grains"], 80: ["☔", "light showers"], 81: ["☔", "showers"],
+    82: ["☔", "heavy showers"], 85: ["❄️", "snow showers"],
+    86: ["❄️", "heavy snow showers"], 95: ["⛈", "thunderstorm"],
+    96: ["⛈", "thunderstorm"], 99: ["⛈", "thunderstorm"],
+  };
+  const REFRESH_MS = 5 * 60 * 1000;
+  const state = { ts: 0, crypto: null, fx: null, weather: null, host: null, pad: "" };
+
+  const $ = id => DOC.getElementById(id);
+  const pad = n => String(n).padStart(2, "0");
+  const timeIn = (zone, d = new Date()) => new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit", minute: "2-digit", hour12: false, timeZone: zone,
+  }).format(d);
+  const money = (n, digits = 2) => n == null || !isFinite(n) ? "—" :
+    n.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: digits, minimumFractionDigits: digits });
+
+  function build() {
+    const root = DOC.createElement("div");
+    root.id = "infoboard-root";
+    root.innerHTML = `
+      <div class="ib-hero"><div class="ib-hero-main"><span id="ib-time">--:--</span><span id="ib-seconds">--</span></div><div id="ib-date"></div></div>
+      <div class="ib-clocks" id="ib-clocks"></div>
+      <div class="ib-split">
+        <div class="ib-card"><ul id="ib-crypto"></ul></div>
+        <div class="ib-card"><ul id="ib-fx"></ul></div>
+      </div>
+      <div class="ib-weather" id="ib-weather"></div>
+      <div class="ib-status" id="ib-status">loading…</div>`;
+    DOC.documentElement.appendChild(root);
+    return root;
+  }
+
+  function place() {
+    const host = DOC.getElementById("zen-tabs-wrapper") || DOC.getElementById("vertical-tabs");
+    if (!host) return;
+    if (state.host !== host) {
+      if (state.host) state.host.style.paddingBottom = state.pad;
+      state.host = host;
+      state.pad = host.style.paddingBottom;
+    }
+    const r = host.getBoundingClientRect();
+    const h = Math.min(Math.max(180, innerHeight * 0.3), 260);
+    const root = $("infoboard-root");
+    root.style.left = `${r.left}px`;
+    root.style.width = `${r.width}px`;
+    root.style.top = `${Math.max(0, r.bottom - h)}px`;
+    root.style.height = `${h}px`;
+    host.style.paddingBottom = `${h}px`;
+  }
+
+  function renderClocks(now = new Date()) {
+    $("ib-time").textContent = timeIn(Intl.DateTimeFormat().resolvedOptions().timeZone, now);
+    $("ib-seconds").textContent = pad(now.getSeconds());
+    $("ib-date").textContent = new Intl.DateTimeFormat("en-GB", {
+      weekday: "long", day: "numeric", month: "long",
+    }).format(now);
+    $("ib-clocks").innerHTML = ZONES.map(([city, zone]) =>
+      `<div class="ib-clock"><span class="ib-city">${city}</span><span class="ib-t">${timeIn(zone, now)}</span></div>`
+    ).join("");
+  }
+
+  function renderStatus() {
+    if (!state.ts) return;
+    const m = Math.floor((Date.now() - state.ts) / 60000);
+    $("ib-status").textContent = `updated ${m < 60 ? `${m}m` : `${Math.floor(m / 60)}h`} ago`;
+  }
+
+  function renderData() {
+    $("ib-crypto").innerHTML = COINS.map(([sym, id]) => {
+      const v = state.crypto && state.crypto[id] && state.crypto[id].usd;
+      return `<li><span>${sym}</span><span>$${money(v)}</span></li>`;
+    }).join("");
+    const r = state.fx && state.fx.rates;
+    $("ib-fx").innerHTML = [["USD", r && r.RUB], ["EUR", r && r.RUB / r.EUR], ["CNY", r && r.RUB / r.CNY]]
+      .map(([sym, v]) => `<li><span>${sym}</span><span>${money(v)}₽</span></li>`).join("");
+    $("ib-weather").innerHTML = WEATHER.map(([name], i) => {
+      const w = state.weather && state.weather[i] && state.weather[i].current;
+      const [icon, label] = (w && WMO[w.weather_code]) || ["", ""];
+      return `<span class="ib-w"><span>${name}</span><span class="ib-wval"><b>${w ? Math.round(w.temperature_2m) + "°" : "—"}</b><span class="ib-cond" data-tip="${label}" aria-label="${label}">${icon}</span></span></span>`;
+    }).join("");
+    renderStatus();
+  }
+
+  async function getJSON(url) {
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) throw new Error(String(r.status));
+    return r.json();
+  }
+
+  async function refresh() {
+    try {
+      const [crypto, fx, w1, w2] = await Promise.all([
+        getJSON("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,near,the-open-network&vs_currencies=usd"),
+        getJSON("https://open.er-api.com/v6/latest/USD"),
+        getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${WEATHER[0][1]}&longitude=${WEATHER[0][2]}&current=temperature_2m,weather_code&timezone=auto`),
+        getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${WEATHER[1][1]}&longitude=${WEATHER[1][2]}&current=temperature_2m,weather_code&timezone=auto`),
+      ]);
+      state.ts = Date.now();
+      state.crypto = crypto;
+      state.fx = fx;
+      state.weather = [w1, w2];
+      renderData();
+    } catch (e) {
+      console.warn("[Infoboard]", e);
+      $("ib-status").textContent = state.ts ? "stale — refresh failed" : "offline";
+    }
+  }
+
+  function start() {
+    if (window.__infoboardMounted) return;
+    window.__infoboardMounted = true;
+    build();
+    place();
+    renderClocks();
+    renderData();
+    const tick = () => {
+      renderClocks();
+      renderStatus();
+      setTimeout(tick, 1000 - (Date.now() % 1000));
+    };
+    tick();
+    refresh();
+    setInterval(refresh, REFRESH_MS);
+    window.addEventListener("resize", place, { passive: true });
+    setTimeout(place, 500);
+  }
+
+  if (DOC.readyState === "complete") setTimeout(start, 500);
+  else window.addEventListener("load", () => setTimeout(start, 500), { once: true });
+})();

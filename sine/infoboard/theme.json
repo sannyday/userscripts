@@ -1,10 +1,16 @@
 {
   "id": "infoboard",
   "name": "Infoboard",
-  "description": "Infoboard CSS/extension asset (Sine JS widget pending)",
-  "version": "1.0.0",
+  "description": "Sidebar dashboard: clocks, crypto, RUB rates and Moscow/Tver weather.",
+  "version": "2.0.0",
   "author": "local",
-  "style": {
-    "chrome": "chrome.css"
+  "style": {"chrome": "chrome.css"},
+  "scripts": {
+    "infoboard.uc.js": {
+      "name": "Infoboard widget",
+      "description": "Builds and updates the sidebar dashboard.",
+      "include": ["chrome://browser/content/browser.xhtml"],
+      "loadOrder": 50
+    }
   }
 }
