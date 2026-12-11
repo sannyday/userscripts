@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.29
+// @version      2.0.30
 // @description  YouTube logo menu, navigation chips, watch wheel volume/speed, watch header and comment cleanup
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -152,7 +152,9 @@
   }
 
   const WHEEL_VOLUME_STEP = 5;
-  const WHEEL_SPEED_STEP = 0.25;
+  const WHEEL_SPEED_STEP = 0.1;
+  const WHEEL_SPEED_MIN = 0.25;
+  const WHEEL_SPEED_MAX = 4;
   let wheelToastTimer = 0;
 
   function showWheelToast(player, text) {
@@ -218,28 +220,35 @@
           ) || null;
         if (!player) return;
 
-        const onControls = path.some(
+        const onMenu = path.some(
           node =>
             node?.matches?.(
-              '.ytp-chrome-bottom, .ytp-settings-menu, .ytp-panel, .ytp-popup, .ytp-contextmenu, .ytp-volume-panel'
+              '.ytp-settings-menu, .ytp-panel, .ytp-popup, .ytp-contextmenu, .ytp-volume-panel, .ytp-volume-slider'
             )
         );
-        if (onControls) return;
+        if (onMenu) return;
 
-        const video = player.querySelector('video');
+        const video =
+          player.querySelector('video') ||
+          document.querySelector('video.html5-main-video');
+        const rect = (video || player).getBoundingClientRect();
+        const inBottom =
+          rect.height > 0 &&
+          event.clientY >= rect.bottom - rect.height * 0.1;
+        const speedWheel = event.ctrlKey || event.metaKey || inBottom;
         const direction = event.deltaY < 0 ? 1 : -1;
         event.preventDefault();
         event.stopPropagation();
 
-        if (event.ctrlKey || event.metaKey) {
+        if (speedWheel) {
           const current =
             typeof player.getPlaybackRate === 'function'
               ? Number(player.getPlaybackRate())
               : video?.playbackRate ?? 1;
           const next = Math.min(
-            2,
+            WHEEL_SPEED_MAX,
             Math.max(
-              0.25,
+              WHEEL_SPEED_MIN,
               Math.round((current + direction * WHEEL_SPEED_STEP) * 100) / 100
             )
           );
@@ -248,7 +257,7 @@
           } else if (video) {
             video.playbackRate = next;
           }
-          showWheelToast(player, `Speed ${next}×`);
+          showWheelToast(player, `Speed ${String(Number(next.toFixed(2)))}×`);
           return;
         }
 
