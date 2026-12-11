@@ -67,7 +67,7 @@
       state.pad = host.style.paddingBottom;
     }
     const r = host.getBoundingClientRect();
-    const h = Math.min(Math.max(180, innerHeight * 0.3), 260);
+    const h = Math.min(Math.max(220, innerHeight * 0.3), 260);
     const root = $("infoboard-root");
     root.style.left = `${r.left}px`;
     root.style.width = `${r.width}px`;
