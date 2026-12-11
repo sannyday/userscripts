@@ -58,17 +58,33 @@
     return root;
   }
 
+  function visibleSidebar() {
+    for (const id of ["zen-tabs-wrapper", "vertical-tabs", "sidebar-box"]) {
+      const e = DOC.getElementById(id);
+      if (!e) continue;
+      const r = e.getBoundingClientRect();
+      if (r.width > 100 && r.height > 100 && getComputedStyle(e).display !== "none") return e;
+    }
+    return null;
+  }
+
   function place() {
-    const host = DOC.getElementById("zen-tabs-wrapper") || DOC.getElementById("vertical-tabs");
-    if (!host) return;
+    const host = visibleSidebar();
+    const root = $("infoboard-root");
+    const h = Math.min(Math.max(230, innerHeight * 0.3), 260);
+    if (!host) {
+      root.style.left = `${Math.max(0, innerWidth - 300)}px`;
+      root.style.width = "300px";
+      root.style.top = `${Math.max(0, innerHeight - h - 40)}px`;
+      root.style.height = `${h}px`;
+      return;
+    }
     if (state.host !== host) {
       if (state.host) state.host.style.paddingBottom = state.pad;
       state.host = host;
       state.pad = host.style.paddingBottom;
     }
     const r = host.getBoundingClientRect();
-    const h = Math.min(Math.max(220, innerHeight * 0.3), 260);
-    const root = $("infoboard-root");
     root.style.left = `${r.left}px`;
     root.style.width = `${r.width}px`;
     root.style.top = `${Math.max(0, r.bottom - h)}px`;
