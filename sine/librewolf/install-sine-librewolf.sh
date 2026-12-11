@@ -81,6 +81,13 @@ if [[ "$MODE" == "profile-only" ]]; then
   exit 0
 fi
 
+# Keep a copy of the app config before the first modification.
+backup="$PROFILE/sine-app-backup-$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$backup"
+cp -a "$app_cfg" "$backup/librewolf.cfg"
+[[ -f "$LOC/files/lib/librewolf/defaults/pref/sine-prefs.js" ]] && cp -a "$LOC/files/lib/librewolf/defaults/pref/sine-prefs.js" "$backup/sine-prefs.js"
+chown -R "$OWNER" "$backup"
+
 # Bootloader defaults must be read before librewolf.cfg.
 mkdir -p "$LOC/files/lib/librewolf/defaults/pref"
 cat > "$LOC/files/lib/librewolf/defaults/pref/sine-prefs.js" <<'PREF'
