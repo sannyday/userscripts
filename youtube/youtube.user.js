@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.43
+// @version      2.0.44
 // @description  YouTube logo menu, navigation chips, watch wheel volume/speed, watch header and comment cleanup
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -373,6 +373,19 @@
       });
       logoMenu.appendChild(link);
     }
+
+    const settings = document.createElement('a');
+    settings.href = '#';
+    settings.textContent = 'Wheel settings';
+    settings.setAttribute('role', 'menuitem');
+    settings.style.borderTop = '1px solid rgba(224, 222, 244, .12)';
+    settings.style.marginTop = '4px';
+    settings.addEventListener('click', event => {
+      event.preventDefault();
+      logoMenu.hidden = true;
+      openWheelSettings();
+    });
+    logoMenu.appendChild(settings);
 
     document.body.appendChild(logoMenu);
     return logoMenu;
@@ -775,6 +788,22 @@
     'yt-navigate-finish',
     () => {
       if (logoMenu) logoMenu.hidden = true;
+    },
+    true
+  );
+
+  document.addEventListener(
+    'keydown',
+    event => {
+      if (
+        event.altKey &&
+        event.shiftKey &&
+        (event.key === 'w' || event.key === 'W')
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        openWheelSettings();
+      }
     },
     true
   );
