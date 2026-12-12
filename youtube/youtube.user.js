@@ -1,17 +1,302 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.41
+// @version      2.0.43
 // @description  YouTube logo menu, navigation chips, watch wheel volume/speed, watch header and comment cleanup
 // @match        https://www.youtube.com/*
 // @run-at       document-start
-// @grant        none
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @grant        GM_registerMenuCommand
 // @updateURL    https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.js
 // @downloadURL  https://raw.githubusercontent.com/sannyday/userscripts/main/youtube/youtube.user.js
 // ==/UserScript==
 
 (() => {
   'use strict';
+
+  const WHEEL_SETTINGS_KEY = 'youtube.wheel.settings';
+  const WHEEL_DEFAULTS = {
+    minSpeed: 0.25,
+    maxSpeed: 4,
+    speedStep: 0.1,
+    bottomArea: 10,
+  };
+
+  function clampNumber(value, fallback, min, max) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return fallback;
+    return Math.min(max, Math.max(min, number));
+  }
+
+  function normalizeWheelSettings(raw) {
+    const source = raw && typeof raw === 'object' ? raw : {};
+    let minSpeed = clampNumber(
+      source.minSpeed,
+      WHEEL_DEFAULTS.minSpeed,
+      0.1,
+      16
+    );
+    let maxSpeed = clampNumber(
+      source.maxSpeed,
+      WHEEL_DEFAULTS.maxSpeed,
+      0.1,
+      16
+    );
+    if (maxSpeed <= minSpeed) {
+      maxSpeed = Math.min(16, Number((minSpeed + 0.1).toFixed(2)));
+    }
+    const speedStep = clampNumber(
+      source.speedStep,
+      WHEEL_DEFAULTS.speedStep,
+      0.01,
+      2
+    );
+    const bottomArea = clampNumber(
+      source.bottomArea,
+      WHEEL_DEFAULTS.bottomArea,
+      0,
+      100
+    );
+    return { minSpeed, maxSpeed, speedStep, bottomArea };
+  }
+
+  function loadWheelSettings() {
+    let stored = {};
+    try {
+      if (typeof GM_getValue === 'function') {
+        stored = GM_getValue(WHEEL_SETTINGS_KEY, {});
+      } else {
+        stored = JSON.parse(localStorage.getItem(WHEEL_SETTINGS_KEY) || '{}');
+      }
+    } catch {
+      stored = {};
+    }
+    if (typeof stored === 'string') {
+      try {
+        stored = JSON.parse(stored);
+      } catch {
+        stored = {};
+      }
+    }
+    if (!stored || typeof stored !== 'object') stored = {};
+    return normalizeWheelSettings({ ...WHEEL_DEFAULTS, ...stored });
+  }
+
+  let wheelSettings = loadWheelSettings();
+
+  function saveWheelSettings(patch) {
+    wheelSettings = normalizeWheelSettings({ ...wheelSettings, ...patch });
+    try {
+      if (typeof GM_setValue === 'function') {
+        GM_setValue(WHEEL_SETTINGS_KEY, wheelSettings);
+      } else {
+        localStorage.setItem(
+          WHEEL_SETTINGS_KEY,
+          JSON.stringify(wheelSettings)
+        );
+      }
+    } catch {
+      /* ignore storage failures */
+    }
+    return wheelSettings;
+  }
+
+  function ensureWheelSettingsStyle() {
+    if (document.getElementById('beautify-wheel-settings-style')) return;
+    const style = document.createElement('style');
+    style.id = 'beautify-wheel-settings-style';
+    style.textContent = `
+      #beautify-wheel-settings {
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        transform: translate(-50%, -50%) !important;
+        z-index: 2147483647 !important;
+        width: 340px !important;
+        padding: 16px !important;
+        background: #191724 !important;
+        color: #e0def4 !important;
+        border: 1px solid #26233a !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, .6) !important;
+        font: 13px/1.4 "Roboto", "Arial", sans-serif !important;
+        text-align: left !important;
+      }
+      #beautify-wheel-settings h2 {
+        margin: 0 0 12px !important;
+        color: #EA9A97 !important;
+        font-size: 15px !important;
+        font-weight: 600 !important;
+      }
+      #beautify-wheel-settings label {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
+        margin: 8px 0 !important;
+      }
+      #beautify-wheel-settings input {
+        width: 110px !important;
+        padding: 5px 6px !important;
+        background: #26233a !important;
+        color: #e0def4 !important;
+        border: 1px solid #403d52 !important;
+        border-radius: 0 !important;
+        font: inherit !important;
+        color-scheme: dark !important;
+      }
+      #beautify-wheel-settings .beautify-settings-error {
+        min-height: 16px !important;
+        margin-top: 4px !important;
+        color: #EB6F92 !important;
+        font-size: 12px !important;
+      }
+      #beautify-wheel-settings .beautify-settings-actions {
+        display: flex !important;
+        justify-content: flex-end !important;
+        gap: 6px !important;
+        margin-top: 12px !important;
+      }
+      #beautify-wheel-settings button {
+        padding: 7px 12px !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: #26233a !important;
+        color: #e0def4 !important;
+        font: 500 12px "Roboto", "Arial", sans-serif !important;
+        cursor: pointer !important;
+      }
+      #beautify-wheel-settings button.primary {
+        background: #EA9A97 !important;
+        color: #191724 !important;
+      }
+      #beautify-wheel-settings button:hover {
+        background: #9ccfd8 !important;
+        color: #191724 !important;
+      }
+    `;
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function openWheelSettings() {
+    if (!document.body) return;
+    ensureWheelSettingsStyle();
+    document.getElementById('beautify-wheel-settings')?.remove();
+
+    const panel = document.createElement('div');
+    panel.id = 'beautify-wheel-settings';
+
+    const title = document.createElement('h2');
+    title.textContent = 'Wheel settings';
+    panel.appendChild(title);
+
+    const rows = [
+      ['minSpeed', 'Minimum speed (×)', 0.1, 16, 0.05],
+      ['maxSpeed', 'Maximum speed (×)', 0.1, 16, 0.05],
+      ['speedStep', 'Speed step (×)', 0.01, 2, 0.01],
+      ['bottomArea', 'Speed area from bottom (%)', 0, 100, 1],
+    ];
+    const inputs = {};
+
+    for (const [key, label, min, max, step] of rows) {
+      const row = document.createElement('label');
+      const caption = document.createElement('span');
+      caption.textContent = label;
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = String(min);
+      input.max = String(max);
+      input.step = String(step);
+      input.value = String(wheelSettings[key]);
+      input.dataset.key = key;
+      row.append(caption, input);
+      panel.appendChild(row);
+      inputs[key] = input;
+    }
+
+    const error = document.createElement('div');
+    error.className = 'beautify-settings-error';
+    panel.appendChild(error);
+
+    const actions = document.createElement('div');
+    actions.className = 'beautify-settings-actions';
+
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.textContent = 'Reset';
+    reset.addEventListener('click', () => {
+      for (const key of Object.keys(inputs)) {
+        inputs[key].value = String(WHEEL_DEFAULTS[key]);
+      }
+      error.textContent = '';
+    });
+
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.textContent = 'Cancel';
+    cancel.addEventListener('click', () => panel.remove());
+
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.className = 'primary';
+    save.textContent = 'Save';
+    save.addEventListener('click', () => {
+      const next = {};
+      for (const key of Object.keys(inputs)) {
+        next[key] = Number(inputs[key].value);
+      }
+      if (Object.values(next).some(value => !Number.isFinite(value))) {
+        error.textContent = 'All values must be numbers.';
+        return;
+      }
+      if (next.minSpeed < 0.1 || next.minSpeed >= next.maxSpeed) {
+        error.textContent = 'Minimum speed must be below maximum speed.';
+        return;
+      }
+      if (next.maxSpeed > 16) {
+        error.textContent = 'Maximum speed cannot exceed 16×.';
+        return;
+      }
+      if (next.speedStep < 0.01 || next.speedStep > 2) {
+        error.textContent = 'Speed step must be between 0.01 and 2.';
+        return;
+      }
+      if (next.bottomArea < 0 || next.bottomArea > 100) {
+        error.textContent = 'Area must be between 0 and 100%.';
+        return;
+      }
+      saveWheelSettings(next);
+      panel.remove();
+    });
+
+    actions.append(reset, cancel, save);
+    panel.appendChild(actions);
+    panel.addEventListener('keydown', event => {
+      if (event.key === 'Escape') panel.remove();
+    });
+
+    document.body.appendChild(panel);
+    inputs.minSpeed.focus();
+    inputs.minSpeed.select();
+  }
+
+  if (typeof GM_registerMenuCommand === 'function') {
+    try {
+      GM_registerMenuCommand('YouTube wheel settings', openWheelSettings);
+    } catch {
+      /* menu unavailable */
+    }
+  }
+
+  try {
+    window.__beautifyWheelSettings = {
+      get: () => ({ ...wheelSettings }),
+      set: patch => ({ ...saveWheelSettings(patch) }),
+      open: openWheelSettings,
+    };
+  } catch {
+    /* page window unavailable */
+  }
 
   const MENU_LINKS = [
     { label: 'Home', href: '/' },
@@ -152,9 +437,6 @@
   }
 
   const WHEEL_VOLUME_STEP = 5;
-  const WHEEL_SPEED_STEP = 0.1;
-  const WHEEL_SPEED_MIN = 0.25;
-  const WHEEL_SPEED_MAX = 4;
   let wheelToastTimer = 0;
 
   function showWheelToast(player, text) {
@@ -232,9 +514,11 @@
           player.querySelector('video') ||
           document.querySelector('video.html5-main-video');
         const rect = player.getBoundingClientRect();
+        const bottomArea = wheelSettings.bottomArea / 100;
         const inBottom =
+          bottomArea > 0 &&
           rect.height > 0 &&
-          event.clientY >= rect.bottom - rect.height * 0.1;
+          event.clientY >= rect.bottom - rect.height * bottomArea;
         const speedWheel = event.ctrlKey || event.metaKey || inBottom;
         const direction = event.deltaY < 0 ? 1 : -1;
         event.preventDefault();
@@ -245,12 +529,19 @@
             (typeof player.getPlaybackRate === 'function'
               ? Number(player.getPlaybackRate())
               : 1);
-          const next = Math.min(
-            WHEEL_SPEED_MAX,
-            Math.max(
-              WHEEL_SPEED_MIN,
-              Math.round((current + direction * WHEEL_SPEED_STEP) * 100) / 100
-            )
+          const step = wheelSettings.speedStep;
+          const decimals = Math.max(
+            2,
+            (String(step).split('.')[1] || '').length
+          );
+          const next = Number(
+            Math.min(
+              wheelSettings.maxSpeed,
+              Math.max(
+                wheelSettings.minSpeed,
+                current + direction * step
+              )
+            ).toFixed(decimals)
           );
           if (video) video.playbackRate = next;
           if (
@@ -259,7 +550,7 @@
           ) {
             player.setPlaybackRate(next);
           }
-          showWheelToast(player, `Speed ${String(Number(next.toFixed(2)))}×`);
+          showWheelToast(player, `Speed ${String(Number(next.toFixed(3)))}×`);
           return;
         }
 
