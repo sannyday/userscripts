@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.35
+// @version      2.0.39
 // @description  YouTube logo menu, navigation chips, watch wheel volume/speed, watch header and comment cleanup
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -552,11 +552,16 @@
 
     ytd-watch-flexy #primary #player,
     ytd-watch-flexy #primary ytd-player,
-    ytd-watch-flexy #primary #player-container,
-    ytd-watch-flexy #primary #movie_player {
+    ytd-watch-flexy #primary #player-container {
       width: 100% !important;
       min-width: 0 !important;
       max-width: 100% !important;
+    }
+
+    ytd-watch-flexy #primary #movie_player:not(.ytp-fullscreen):not(:fullscreen) {
+      width: calc(100% - 16px) !important;
+      min-width: 0 !important;
+      max-width: calc(100% - 16px) !important;
     }
 
     #beautify-watch-header {
@@ -615,6 +620,7 @@
 
     #beautify-watch-avatar > ytd-topbar-menu-button-renderer,
     #beautify-watch-avatar > #avatar-btn {
+      position: static !important;
       display: block !important;
       width: 32px !important;
       min-width: 32px !important;
@@ -626,6 +632,7 @@
 
     #beautify-watch-avatar ytd-topbar-menu-button-renderer #button,
     #beautify-watch-avatar #avatar-btn button {
+      position: static !important;
       display: block !important;
       width: 32px !important;
       min-width: 32px !important;
@@ -825,12 +832,16 @@
     if (!movedAvatar) return;
     const { el, parent, next } = movedAvatar;
     movedAvatar = null;
-    if (parent?.isConnected) {
-      parent.insertBefore(
-        el,
-        next?.parentElement === parent ? next : null
-      );
+    if (!parent?.isConnected) {
+      el.remove();
+      return;
     }
+    const other = parent.querySelector('#avatar-btn');
+    if (other && other !== el) {
+      el.remove();
+      return;
+    }
+    parent.insertBefore(el, next?.parentElement === parent ? next : null);
   }
 
   function ensureWatchHeader(target) {
@@ -1214,6 +1225,7 @@
   window.addEventListener(
     'yt-navigate-finish',
     () => {
+      if (location.pathname !== '/watch') restoreMovedAvatar();
       sortMode = 'top';
     },
     true
