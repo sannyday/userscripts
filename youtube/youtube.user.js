@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.39
+// @version      2.0.40
 // @description  YouTube logo menu, navigation chips, watch wheel volume/speed, watch header and comment cleanup
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -836,7 +836,9 @@
       el.remove();
       return;
     }
-    const other = parent.querySelector('#avatar-btn');
+    const other =
+      parent.querySelector('#avatar-btn') ||
+      parent.querySelector('yt-img-shadow');
     if (other && other !== el) {
       el.remove();
       return;
