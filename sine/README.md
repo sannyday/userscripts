@@ -8,7 +8,7 @@ Sine-format ports of the LibreWolf chrome and the Zen UI mods.
 | `close-left/` | Zen tab close-left / icon-right |
 | `rose-pine/` | Rosé Pine chrome (Space-scoped in the Zen version) |
 | `square-interface/` | Square chrome/content radii |
-| `infoboard/` | Cross-browser Infoboard Sine widget (LibreWolf + Zen); legacy extension source kept for reference |
+| `infoboard/` | Cross-browser Infoboard Sine widget (LibreWolf + Zen) |
 
 Install into the LibreWolf profile:
 

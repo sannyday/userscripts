@@ -163,6 +163,26 @@
     }
   }
 
+  function syncFullscreen() {
+    const root = $("infoboard-root");
+    if (!root) return;
+    const hidden = DOC.documentElement.hasAttribute("inFullscreen") ||
+      DOC.documentElement.matches(":fullscreen") ||
+      Boolean(DOC.fullscreenElement);
+    root.style.display = hidden ? "none" : "flex";
+    if (!hidden) place();
+  }
+
+  function observeFullscreen() {
+    for (const ev of ["fullscreenchange", "mozfullscreenchange", "sizemodechange"]) {
+      window.addEventListener(ev, syncFullscreen);
+    }
+    new MutationObserver(syncFullscreen).observe(DOC.documentElement, {
+      attributes: true,
+      attributeFilter: ["inFullscreen"],
+    });
+  }
+
   function start() {
     if (window.__infoboardMounted) return;
     window.__infoboardMounted = true;
@@ -179,6 +199,8 @@
     refresh();
     setInterval(refresh, REFRESH_MS);
     window.addEventListener("resize", place, { passive: true });
+    observeFullscreen();
+    syncFullscreen();
     setTimeout(place, 500);
   }
 
