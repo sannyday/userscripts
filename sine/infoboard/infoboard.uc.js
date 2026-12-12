@@ -32,7 +32,7 @@
     96: ["⛈", "thunderstorm"], 99: ["⛈", "thunderstorm"],
   };
   const REFRESH_MS = 5 * 60 * 1000;
-  const state = { ts: 0, crypto: null, fx: null, weather: null, host: null, pad: "" };
+  const state = { ts: 0, crypto: null, fx: null, weather: null, host: null, pad: "", observer: null };
 
   const $ = id => DOC.getElementById(id);
   const pad = n => String(n).padStart(2, "0");
@@ -68,11 +68,23 @@
     return null;
   }
 
+  function observeHost(host) {
+    if (state.observer) {
+      state.observer.disconnect();
+      state.observer = null;
+    }
+    if (!host) return;
+    state.observer = new ResizeObserver(() => place());
+    state.observer.observe(host);
+  }
+
   function place() {
     const host = visibleSidebar();
     const root = $("infoboard-root");
-    const h = Math.min(Math.max(230, innerHeight * 0.3), 260);
+    if (!root) return;
+    const h = Math.min(Math.max(250, innerHeight * 0.3), 280);
     if (!host) {
+      observeHost(null);
       root.style.left = `${Math.max(0, innerWidth - 300)}px`;
       root.style.width = "300px";
       root.style.top = `${Math.max(0, innerHeight - h - 40)}px`;
@@ -83,6 +95,7 @@
       if (state.host) state.host.style.paddingBottom = state.pad;
       state.host = host;
       state.pad = host.style.paddingBottom;
+      observeHost(host);
     }
     const r = host.getBoundingClientRect();
     root.style.left = `${r.left}px`;

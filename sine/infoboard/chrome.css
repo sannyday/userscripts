@@ -10,9 +10,11 @@
   padding: 4px 8px;
   overflow: hidden;
   color: #e0def4;
-  background: #191724;
+  background: transparent !important;
   border: none;
   outline: none;
+  pointer-events: none;
+  user-select: none;
   font: 12px/1.25 "Inter", "Segoe UI", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
