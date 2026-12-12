@@ -1,7 +1,8 @@
 # Zen profile notes for sandboxed agents
 
-This directory is designed to be installed by an agent that can write the Zen
-**profile** but has no access to the host system or the browser installation.
+This directory holds the Sine mods and installers. An agent only needs write
+access to the profile (and, for LibreWolf, optionally the two app config paths
+owned by the user); no host/browser installation access is required for Zen.
 
 ## Where things live
 

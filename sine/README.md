@@ -25,3 +25,5 @@ The legacy `chrome/userChrome.css` / `chrome/userContent.css` are no longer
 active: the files were moved out of `chrome/` and
 `toolkit.legacyUserProfileCustomizations.stylesheets` is false. The
 `librewolf` Sine mod is now the only chrome/content style source.
+
+See [AGENTS.md](AGENTS.md) for the profile and agent constraints.

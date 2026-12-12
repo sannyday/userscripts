@@ -10,6 +10,6 @@ metadata for automatic updates. This repository is the only source of truth.
 
 Future sites get their own folder, e.g. `reddit/`, `github/`.
 
-## Zen Browser
+## Sine / browsers
 
-- [zen/](zen/) — Zen mods (Close Left, Rosé Pine, Square Interface, Infoboard) and the Infoboard WebExtension, with agent-focused profile notes.
+- [sine/](sine/) — Sine mods and installers for LibreWolf and Zen: Close Left, Rosé Pine, Square Interface, Infoboard, plus the Flatpak bootloader scripts and agent notes.
