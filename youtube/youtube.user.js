@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.44
+// @version      2.0.46
 // @description  YouTube logo menu, navigation chips, watch wheel volume/speed, watch header and comment cleanup
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -1089,6 +1089,12 @@
       display: none !important;
     }
 
+    .beautify-sort-popup {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
     .beautify-comment-likes {
       display: inline-block !important;
       vertical-align: baseline !important;
@@ -1360,8 +1366,8 @@
   function sortItem(mode) {
     const labels =
       mode === 'top'
-        ? ['top comments', 'популярные', 'топ']
-        : ['newest first', 'сначала новые', 'новые'];
+        ? ['top comments', 'top', 'популярные', 'топ']
+        : ['newest first', 'newest', 'сначала новые', 'новые'];
     const selector =
       'yt-sort-menu-item-renderer, tp-yt-paper-item, ytd-menu-service-item-renderer, ytd-menu-navigation-item-renderer, [role="menuitem"], [role="option"]';
     const roots = [document];
@@ -1399,6 +1405,27 @@
     return null;
   }
 
+  function hideSortPopup() {
+    const items = [
+      ...document.querySelectorAll(
+        'yt-sort-menu-item-renderer, tp-yt-paper-item, ytd-menu-service-item-renderer, [role="option"]'
+      ),
+    ];
+    for (const item of items) {
+      const text = (item.textContent || '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+      if (!/^(top|newest)\b/.test(text)) continue;
+      const popup =
+        item.closest('iron-dropdown, ytd-menu-popup-renderer') ||
+        item.closest('tp-yt-paper-listbox');
+      if (!popup || popup.classList.contains('beautify-sort-popup')) continue;
+      popup.classList.add('beautify-sort-popup');
+      setTimeout(() => popup.classList.remove('beautify-sort-popup'), 1200);
+    }
+  }
+
   function applySort(watch, mode) {
     sortMode = mode;
     const group = document.getElementById('beautify-comment-sort');
@@ -1432,6 +1459,9 @@
     const tryTrigger = index => {
       if (index >= triggers.length) return;
       triggers[index].click();
+      hideSortPopup();
+      setTimeout(hideSortPopup, 80);
+      setTimeout(hideSortPopup, 180);
       setTimeout(() => {
         const item = sortItem(mode);
         if (item) pointerClick(item);
