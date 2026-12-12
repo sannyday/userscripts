@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube
 // @namespace    local.youtube
-// @version      2.0.40
+// @version      2.0.41
 // @description  YouTube logo menu, navigation chips, watch wheel volume/speed, watch header and comment cleanup
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -562,6 +562,14 @@
       width: calc(100% - 16px) !important;
       min-width: 0 !important;
       max-width: calc(100% - 16px) !important;
+    }
+
+    ytd-watch-flexy #movie_player.ytp-fullscreen,
+    ytd-watch-flexy #movie_player:fullscreen,
+    ytd-watch-flexy:has(#movie_player.ytp-fullscreen) #movie_player,
+    ytd-watch-flexy:has(#movie_player:fullscreen) #movie_player {
+      width: 100% !important;
+      max-width: 100% !important;
     }
 
     #beautify-watch-header {
